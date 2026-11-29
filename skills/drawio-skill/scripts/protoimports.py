@@ -128,6 +128,10 @@ def parse_proto(text, file_path=""):
             elif t.value == "}":
                 depth -= 1
                 if depth <= 0 and bracket_depth == 0:
+                    # An aggregate option (`option (x) = { ... };`) ends in
+                    # `};`. Take the `;` too, or it starts the next statement.
+                    if depth == 0 and idx < n and tokens[idx].value == ";":
+                        advance()
                     break
             elif t.value == "[":
                 bracket_depth += 1
@@ -254,6 +258,9 @@ def parse_proto(text, file_path=""):
                         if not o_tok or o_tok.value == "}":
                             advance()
                             break
+                        if o_tok.value == "option":
+                            skip_until_semi()
+                            continue
                         f_type = advance().value
                         f_name = advance().value
                         f_line = o_tok.line
@@ -265,7 +272,7 @@ def parse_proto(text, file_path=""):
                             "line": f_line,
                         })
                         skip_until_semi()
-            elif t.value in ("option", "reserved", "extensions"):
+            elif t.value in ("option", "reserved", "extensions", "extend"):
                 skip_until_semi()
             elif t.value == "map":
                 advance()
