@@ -202,6 +202,72 @@ class TestProtoImports(unittest.TestCase):
         # Line numbers stay accurate across the block and trailing comments.
         self.assertEqual([6, 7], [m["line"] for m in parsed["messages"]])
 
+    def test_option_and_extend_statements_are_not_fields(self):
+        # The `;` after an aggregate option's `}` was read as a field type and
+        # swallowed the next field. Options inside a oneof and nested extend
+        # blocks showed up as fields ("(: option", "Item: extend").
+        proto = '''
+        syntax = "proto2";
+        package lib;
+
+        message Shelf { optional string name = 1; }
+
+        message Book {
+          option (google.api.resource) = {
+            type: "library.googleapis.com/Book"
+            pattern: "shelves/{shelf}/books/{book}"
+          };
+          optional Shelf shelf = 1;
+          oneof id {
+            option (buf.validate.oneof).required = true;
+            string isbn = 2;
+            Shelf home = 3;
+          }
+          extend Shelf {
+            optional int32 weight = 100;
+          }
+          optional string title = 4;
+        }
+
+        enum Genre {
+          option (lib.enum_opt) = { hidden: true };
+          GENRE_UNSPECIFIED = 0;
+          FICTION = 1;
+        }
+
+        service Library {
+          option (lib.service_opt) = { owner: "books" };
+          rpc GetBook (Book) returns (Book);
+          rpc ListBooks (Shelf) returns (stream Book) {
+            option (google.api.http) = { get: "/v1/books" };
+          }
+        }
+
+        message Review { optional Book book = 1; }
+        '''
+        parsed = self.importer.parse_proto(proto, "lib.proto")
+        book = next(m for m in parsed["messages"] if m["name"] == "Book")
+        genre = next(e for e in parsed["enums"] if e["name"] == "Genre")
+        library = next(s for s in parsed["services"] if s["name"] == "Library")
+
+        self.assertEqual(
+            ["shelf", "isbn", "home", "title"], [f["name"] for f in book["fields"]]
+        )
+        self.assertEqual(
+            [("GENRE_UNSPECIFIED", "0"), ("FICTION", "1")], genre["values"]
+        )
+        self.assertEqual(
+            ["GetBook", "ListBooks"], [r["name"] for r in library["rpcs"]]
+        )
+        self.assertEqual(
+            ["Shelf", "Book", "Review"], [m["name"] for m in parsed["messages"]]
+        )
+
+        graph = self.importer.build([parsed])
+        labels = {(e["source"], e["target"], e["label"]) for e in graph["edges"]}
+        self.assertIn(("lib.Book", "lib.Shelf", "shelf"), labels)
+        self.assertIn(("lib.Book", "lib.Shelf", "home"), labels)
+
     def test_map_types_survive_html_label_rendering(self):
         proto = '''
         syntax = "proto3";
