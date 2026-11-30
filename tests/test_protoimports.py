@@ -202,6 +202,35 @@ class TestProtoImports(unittest.TestCase):
         # Line numbers stay accurate across the block and trailing comments.
         self.assertEqual([6, 7], [m["line"] for m in parsed["messages"]])
 
+    def test_hex_enum_values_keep_their_digits(self):
+        # Enum values may be written in hex. The number token used to stop at
+        # the leading "0", so 0x1F showed as 0 and -0x2 as -0.
+        proto = '''
+        syntax = "proto2";
+        package demo;
+
+        enum Flags {
+          NONE = 0;
+          LOW = 0x1F;
+          HIGH = 0XFF;
+          NEG = -0x2;
+          OCT = 017;
+          DEC = -3;
+        }
+        message Req { optional Flags f = 0x1; optional string s = 2; }
+        '''
+        parsed = self.importer.parse_proto(proto, "demo.proto")
+        self.assertEqual(
+            [("NONE", "0"), ("LOW", "0x1F"), ("HIGH", "0XFF"),
+             ("NEG", "-0x2"), ("OCT", "017"), ("DEC", "-3")],
+            parsed["enums"][0]["values"],
+        )
+        # A hex field number does not leak into the next field.
+        self.assertEqual(
+            [("f", "Flags"), ("s", "string")],
+            [(f["name"], f["type"]) for f in parsed["messages"][0]["fields"]],
+        )
+
     def test_option_and_extend_statements_are_not_fields(self):
         # The `;` after an aggregate option's `}` was read as a field type and
         # swallowed the next field. Options inside a oneof and nested extend
