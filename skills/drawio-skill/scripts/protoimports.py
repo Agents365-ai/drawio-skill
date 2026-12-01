@@ -230,12 +230,25 @@ def parse_proto(text, file_path=""):
             "package": package,
         })
 
-    def parse_message(scope=""):
+    def parse_group(scope):
+        # A proto2 group (`group Result = 1 { ... }`, `group` already read)
+        # declares a nested message `Result` and a field `result` of it.
+        name_tok = peek()
+        if not name_tok:
+            return None
+        parse_message(scope=scope, group=True)
+        return name_tok.value.lower(), name_tok.value
+
+    def parse_message(scope="", group=False):
         msg_tok = advance()
         name = msg_tok.value
         full_name = f"{scope}.{name}" if scope else name
         line = msg_tok.line
         fields = []
+        if group:
+            # Skip the group's field number and options to reach its body.
+            while idx < n and tokens[idx].value != "{":
+                advance()
         if not match("{"):
             return
         while idx < n:
@@ -262,6 +275,17 @@ def parse_proto(text, file_path=""):
                             skip_until_semi()
                             continue
                         f_type = advance().value
+                        if f_type == "group":
+                            g = parse_group(full_name)
+                            if g:
+                                fields.append({
+                                    "name": g[0],
+                                    "type": g[1],
+                                    "modifier": "oneof",
+                                    "oneof": oneof_name,
+                                    "line": o_tok.line,
+                                })
+                            continue
                         f_name = advance().value
                         f_line = o_tok.line
                         fields.append({
@@ -297,6 +321,16 @@ def parse_proto(text, file_path=""):
                     modifier = advance().value
                 f_type_tok = advance()
                 f_type = f_type_tok.value
+                if f_type == "group":
+                    g = parse_group(full_name)
+                    if g:
+                        fields.append({
+                            "name": g[0],
+                            "type": g[1],
+                            "modifier": modifier,
+                            "line": f_type_tok.line,
+                        })
+                    continue
                 f_name_tok = advance()
                 f_name = f_name_tok.value
                 fields.append({

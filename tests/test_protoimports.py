@@ -231,6 +231,70 @@ class TestProtoImports(unittest.TestCase):
             [(f["name"], f["type"]) for f in parsed["messages"][0]["fields"]],
         )
 
+    def test_proto2_groups_become_nested_messages(self):
+        # A group declares a nested message and a lower-case field of it. It
+        # used to show up as a field "Result: group" with its body dropped.
+        proto = '''
+        syntax = "proto2";
+        package search;
+
+        enum Kind { WEB = 0; IMAGE = 1; }
+
+        message SearchResponse {
+          repeated group Result = 1 [deprecated = true] {
+            required string url = 2;
+            optional Kind kind = 3;
+            optional group Snippet = 4 { optional string text = 5; }
+          }
+          oneof extra {
+            group Debug = 6 { optional int32 ms = 7; }
+            string note = 8;
+          }
+          optional int32 total = 9;
+        }
+        '''
+        parsed = self.importer.parse_proto(proto, "search.proto")
+        by_name = {m["full_name"]: m for m in parsed["messages"]}
+
+        self.assertEqual(
+            {"SearchResponse", "SearchResponse.Result",
+             "SearchResponse.Result.Snippet", "SearchResponse.Debug"},
+            set(by_name),
+        )
+        self.assertEqual(
+            [("result", "Result", "repeated"), ("debug", "Debug", "oneof"),
+             ("note", "string", "oneof"), ("total", "int32", "optional")],
+            [(f["name"], f["type"], f["modifier"])
+             for f in by_name["SearchResponse"]["fields"]],
+        )
+        self.assertEqual(
+            [("url", "string"), ("kind", "Kind"), ("snippet", "Snippet")],
+            [(f["name"], f["type"])
+             for f in by_name["SearchResponse.Result"]["fields"]],
+        )
+        self.assertEqual(
+            [("ms", "int32")],
+            [(f["name"], f["type"])
+             for f in by_name["SearchResponse.Debug"]["fields"]],
+        )
+
+        graph = self.importer.build([parsed])
+        labels = {(e["source"], e["target"], e["label"]) for e in graph["edges"]}
+        self.assertIn(
+            ("search.SearchResponse", "search.SearchResponse.Result", "result"),
+            labels,
+        )
+        self.assertIn(
+            ("search.SearchResponse", "search.SearchResponse.Debug", "debug"),
+            labels,
+        )
+        self.assertIn(
+            ("search.SearchResponse.Result",
+             "search.SearchResponse.Result.Snippet", "snippet"),
+            labels,
+        )
+        self.assertIn(("search.SearchResponse.Result", "search.Kind", "kind"), labels)
+
     def test_option_and_extend_statements_are_not_fields(self):
         # The `;` after an aggregate option's `}` was read as a field type and
         # swallowed the next field. Options inside a oneof and nested extend
