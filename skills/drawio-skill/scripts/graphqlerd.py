@@ -184,7 +184,9 @@ def parse_field(chunk):
             return None
     if not rest.startswith(":"):
         return None
-    type_part = rest[1:].split("@")[0].strip()
+    # An input field can carry a default (`status: Status = ACTIVE`); the type
+    # ends before it.
+    type_part = rest[1:].split("@")[0].split("=")[0].strip()
     if not type_part:
         return None
     return name, type_part, bool(_DEPRECATED.search(rest))
