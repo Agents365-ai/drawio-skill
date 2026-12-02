@@ -203,6 +203,33 @@ class TestGraphqlErdGraph(unittest.TestCase):
         for node in graph["nodes"]:
             self.assertNotIn("<", node["label"])
 
+    def test_input_field_defaults_are_stripped_from_the_type(self):
+        defs = self.importer.parse_sdl(
+            "enum Status { ACTIVE }\n"
+            "type Tag { id: ID! }\n"
+            "input Filter {\n"
+            "  status: Status = ACTIVE\n"
+            "  tags: [Tag!] = [] @deprecated\n"
+            '  name: String = "a=b"\n'
+            "  limit: Int=10\n"
+            "}\n"
+        )
+        fields = next(d for d in defs if d["name"] == "Filter")["fields"]
+        self.assertEqual([(f[0], f[1], f[2]) for f in fields], [
+            ("status", "Status", False),
+            ("tags", "[Tag!]", True),
+            ("name", "String", False),
+            ("limit", "Int", False),
+        ])
+        graph = self.importer.build(defs)
+        self.assertEqual(
+            {(e["source"], e["target"], e["label"]) for e in graph["edges"]},
+            {("Filter", "Status", "status"), ("Filter", "Tag", "tags")},
+        )
+        label = next(n["label"] for n in graph["nodes"] if n["id"] == "Filter")
+        self.assertIn("status: Status\n", label)
+        self.assertNotIn("=", label)
+
     def test_an_edge_to_an_unknown_type_is_dropped(self):
         defs = self.importer.parse_sdl("type A { missing: Nowhere }")
         self.assertEqual(self.importer.build(defs)["edges"], [])
