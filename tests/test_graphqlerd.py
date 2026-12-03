@@ -363,6 +363,27 @@ class TestGraphqlErdCli(unittest.TestCase):
             [(e["source"], e["target"]) for e in graph["edges"]], [("Invoice", "Product")]
         )
 
+    def test_block_string_with_escaped_triple_quotes_keeps_following_types(self):
+        schema = '\n'.join((
+            '"""',
+            r'A description containing \""" and an example:',
+            'type Example { hidden: Boolean }',
+            '"""',
+            'type Query { book: Book }',
+            'type Book { title: String }',
+        ))
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "schema.graphql")
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(schema)
+            graph = json.loads(self._run(path).stdout)
+
+        self.assertEqual({node["id"] for node in graph["nodes"]}, {"Query", "Book"})
+        self.assertEqual(
+            [(edge["source"], edge["target"]) for edge in graph["edges"]],
+            [("Query", "Book")],
+        )
+
     def test_a_schema_with_no_definitions_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "empty.graphql")
