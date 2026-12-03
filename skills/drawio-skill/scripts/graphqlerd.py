@@ -138,15 +138,22 @@ def match_block(text, open_idx):
     return len(text)
 
 
+_NEXT_FIELD = re.compile(r"[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*[(:]")
+
+
 def split_fields(body):
-    """Split a block body into field-sized chunks on top-level newlines/commas."""
+    """Split a block body into field-sized chunks on top-level newlines/commas.
+
+    A one-line body (``{ a: A b: B }``) has only spaces between fields, so a
+    space before the next ``name:`` or ``name(`` ends a chunk too.
+    """
     items, depth, cur = [], 0, []
-    for ch in body:
+    for i, ch in enumerate(body):
         if ch in "([{":
             depth += 1
         elif ch in ")]}":
             depth -= 1
-        if depth == 0 and ch in "\n,":
+        if depth == 0 and (ch in "\n," or _NEXT_FIELD.match(body, i)):
             items.append("".join(cur))
             cur = []
         else:
@@ -233,12 +240,14 @@ def parse_sdl(text, file_path=""):
                 body = clean[m.end() + brace + 1: end - 1]
                 body_start = m.end() + brace + 1
                 if kind == "enum":
+                    # Values can share a line (`{ ACTIVE OFF }`); a directive
+                    # belongs to the value before it.
                     for chunk in split_fields(body):
-                        value = chunk.strip().split("@")[0].strip()
-                        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value):
-                            entry["fields"].append(
-                                (value, "", bool(_DEPRECATED.search(chunk)))
-                            )
+                        for word in re.sub(r"\([^()]*\)", " ", chunk).split():
+                            if word == "@deprecated" and entry["fields"]:
+                                entry["fields"][-1] = (entry["fields"][-1][0], "", True)
+                            elif re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", word):
+                                entry["fields"].append((word, "", False))
                 else:
                     offset = 0
                     for chunk in split_fields(body):

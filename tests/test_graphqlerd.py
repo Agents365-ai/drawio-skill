@@ -230,6 +230,40 @@ class TestGraphqlErdGraph(unittest.TestCase):
         self.assertIn("status: Status\n", label)
         self.assertNotIn("=", label)
 
+    def test_one_line_bodies_split_on_spaces(self):
+        defs = self.importer.parse_sdl(
+            'enum Status { ACTIVE OFF @deprecated(reason: "x") GONE }\n'
+            "type Tag { id: ID! name: String }\n"
+            "type Post { tag: Tag top(first: Int = 1): [Tag!]! "
+            "status: Status @deprecated count: Int }\n"
+            "input Filter { status: Status = ACTIVE tag: Tag limit: Int=10 }\n"
+        )
+        by_name = {d["name"]: d for d in defs}
+        self.assertEqual(by_name["Status"]["fields"], [
+            ("ACTIVE", "", False), ("OFF", "", True), ("GONE", "", False),
+        ])
+        self.assertEqual(
+            [(f[0], f[1], f[2]) for f in by_name["Tag"]["fields"]],
+            [("id", "ID!", False), ("name", "String", False)],
+        )
+        self.assertEqual(
+            [(f[0], f[1], f[2]) for f in by_name["Post"]["fields"]],
+            [("tag", "Tag", False), ("top", "[Tag!]!", False),
+             ("status", "Status", True), ("count", "Int", False)],
+        )
+        self.assertEqual(
+            [(f[0], f[1], f[2]) for f in by_name["Filter"]["fields"]],
+            [("status", "Status", False), ("tag", "Tag", False),
+             ("limit", "Int", False)],
+        )
+        graph = self.importer.build(defs)
+        self.assertEqual(
+            {(e["source"], e["target"], e["label"]) for e in graph["edges"]},
+            {("Post", "Tag", "tag"), ("Post", "Tag", "top"),
+             ("Post", "Status", "status"), ("Filter", "Status", "status"),
+             ("Filter", "Tag", "tag")},
+        )
+
     def test_an_edge_to_an_unknown_type_is_dropped(self):
         defs = self.importer.parse_sdl("type A { missing: Nowhere }")
         self.assertEqual(self.importer.build(defs)["edges"], [])
