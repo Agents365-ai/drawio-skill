@@ -105,6 +105,8 @@ def strip_ignored(text):
         ch = text[i]
         if text.startswith('"""', i):
             end = text.find('"""', i + 3)
+            while end != -1 and text[end - 1] == "\\":
+                end = text.find('"""', end + 3)
             end = n if end == -1 else end + 3
             blank(i, end)
             i = end
