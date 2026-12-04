@@ -264,6 +264,38 @@ class TestGraphqlErdGraph(unittest.TestCase):
              ("Filter", "Tag", "tag")},
         )
 
+    def test_a_definition_header_ends_at_its_body_or_the_next_definition(self):
+        defs = self.importer.parse_sdl(
+            "type Query\n"
+            "schema { query: Query }\n"
+            "interface Node { id: ID! }\n"
+            "interface Named { name: String }\n"
+            "type Book\n"
+            "  implements Node & Named\n"
+            "{\n"
+            "  id: ID!\n"
+            "}\n"
+            'extend type Author @key(fields: "id")\n'
+            "type Shelf { books: [Book] }\n"
+            "union Item = Book | Shelf\n"
+            "directive @auth(role: String) on FIELD_DEFINITION\n"
+            "enum Color\n"
+            "input Filter { color: Color }\n"
+        )
+        by_name = {d["name"]: d for d in defs}
+        self.assertEqual(by_name["Query"]["fields"], [])
+        self.assertEqual(by_name["Author"]["fields"], [])
+        self.assertEqual(by_name["Color"]["fields"], [])
+        self.assertEqual(by_name["Book"]["implements"], ["Node", "Named"])
+        self.assertEqual([f[0] for f in by_name["Book"]["fields"]], ["id"])
+        self.assertEqual(by_name["Item"]["members"], ["Book", "Shelf"])
+        graph = self.importer.build(defs)
+        self.assertEqual(
+            {(e["source"], e["target"]) for e in graph["edges"]},
+            {("Book", "Node"), ("Book", "Named"), ("Shelf", "Book"),
+             ("Item", "Book"), ("Item", "Shelf"), ("Filter", "Color")},
+        )
+
     def test_an_edge_to_an_unknown_type_is_dropped(self):
         defs = self.importer.parse_sdl("type A { missing: Nowhere }")
         self.assertEqual(self.importer.build(defs)["edges"], [])
