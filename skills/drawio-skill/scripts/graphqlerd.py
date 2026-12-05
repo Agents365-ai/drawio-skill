@@ -85,6 +85,13 @@ _DEF = re.compile(
     re.M,
 )
 _DEPRECATED = re.compile(r"@deprecated\b")
+# Where the next top-level definition starts. A bodyless definition (`type
+# Query`, `enum Color`, `extend type User @key(...)`) or a union ends there.
+_NEXT_DEF = re.compile(
+    r"^[ \t]*(?:extend[ \t]+)?(?:(?:%s)[ \t]+[A-Za-z_]|schema\b|directive\b)"
+    % "|".join(KINDS),
+    re.M,
+)
 
 
 def strip_ignored(text):
@@ -218,25 +225,23 @@ def parse_sdl(text, file_path=""):
             "members": [],
         }
         tail = clean[m.end():]
+        nxt = _NEXT_DEF.search(tail)
+        limit = nxt.start() if nxt else len(tail)
         if kind == "union":
-            eq = tail.find("=")
-            stop = tail.find("\n\n")
-            segment = tail[eq + 1: stop if stop != -1 else len(tail)] if eq != -1 else ""
-            # A union body can wrap, but a following definition ends it.
-            nxt = re.search(r"^[ \t]*(?:extend[ \t]+)?(?:%s)\b" % "|".join(KINDS),
-                            segment, re.M)
-            if nxt:
-                segment = segment[: nxt.start()]
+            eq = tail.find("=", 0, limit)
+            stop = tail.find("\n\n", 0, limit)
+            segment = tail[eq + 1: stop if stop != -1 else limit] if eq != -1 else ""
             entry["members"] = [p.strip() for p in segment.split("|") if p.strip()]
         elif kind != "scalar":
-            impl_m = re.match(r"[^\{\n]*", tail)
-            impl = impl_m.group(0) if impl_m else ""
+            # The header can wrap (`type Book\n  implements Node {`); it ends at
+            # the body, or at the next definition when there is no body.
+            brace = tail.find("{", 0, limit)
+            impl = tail[: brace if brace != -1 else limit]
             if "implements" in impl:
                 after = impl.split("implements", 1)[1].split("@")[0]
                 entry["implements"] = [
                     p.strip() for p in re.split(r"[&,]", after) if p.strip()
                 ]
-            brace = tail.find("{")
             if brace != -1:
                 end = match_block(clean, m.end() + brace)
                 body = clean[m.end() + brace + 1: end - 1]
