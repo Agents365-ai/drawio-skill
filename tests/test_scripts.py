@@ -1289,6 +1289,48 @@ class TestImportersCli(unittest.TestCase):
         ]
         self.assertTrue(all(n["group"] == "shop" for n in containers))
 
+    def _docker_edges(self, *containers):
+        """Container->container edges for (name, project, service, depends_on) tuples."""
+        data = []
+        for name, project, service, depends in containers:
+            labels = {
+                "com.docker.compose.project": project,
+                "com.docker.compose.service": service,
+                "com.docker.compose.depends_on": depends,
+            }
+            labels = {k: v for k, v in labels.items() if v is not None}
+            data.append({"Id": name, "Name": f"/{name}", "Config": {"Labels": labels}})
+        graph = json.loads(run("dockerimports.py", "-", input=json.dumps(data)).stdout)
+        return {(e["source"], e["target"]) for e in graph["edges"]}
+
+    def test_dockerimports_depends_on_stays_in_its_project(self):
+        # Two compose projects on one host may both have a `db` service.
+        dep = "db:service_started:false"
+        shop = [("shop-web-1", "shop", "web", dep), ("shop-db-1", "shop", "db", "")]
+        blog = [("blog-web-1", "blog", "web", dep), ("blog-db-1", "blog", "db", "")]
+        expected = {("shop-web-1", "shop-db-1"), ("blog-web-1", "blog-db-1")}
+        self.assertEqual(self._docker_edges(*shop, *blog), expected)
+        self.assertEqual(self._docker_edges(*blog, *shop), expected)
+
+    def test_dockerimports_missing_dependency_has_no_edge(self):
+        # shop's own db is not in the input: neither blog's `db` service nor a
+        # blog container that is literally named `db` may stand in for it.
+        web = ("shop-web-1", "shop", "web", "db:service_started:false")
+        for other in ("blog-db-1", "db"):
+            with self.subTest(other=other):
+                self.assertEqual(
+                    self._docker_edges(web, (other, "blog", "db", "")), set()
+                )
+
+    def test_dockerimports_depends_on_without_project_label(self):
+        web = ("web", None, "web", "db:service_started:false")
+        self.assertEqual(
+            self._docker_edges(web, ("my-db", None, "db", None)), {("web", "my-db")}
+        )
+        self.assertEqual(
+            self._docker_edges(web, ("db", None, None, None)), {("web", "db")}
+        )
+
     TFSTATE = {
         "format_version": "1.0",
         "values": {

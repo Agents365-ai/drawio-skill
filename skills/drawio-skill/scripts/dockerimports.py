@@ -83,27 +83,29 @@ def main():
     if not containers:
         sys.exit("error: no containers found (feed `docker inspect $(docker ps -q)`)")
 
-    names = {cname(c) for c in containers}
-    # compose service label -> container name, so depends_on (which names
-    # services) can resolve to the real container node.
+    # container name -> compose project (None without the label).
+    projects = {}
+    # (compose project, service) -> container name, so depends_on (which names
+    # services of its own project) can resolve to the real container node.
     svc_to_name = {}
     for c in containers:
-        svc = (c.get("Config") or {}).get("Labels", {}).get("com.docker.compose.service")
+        labels = (c.get("Config") or {}).get("Labels", {})
+        project = projects[cname(c)] = labels.get("com.docker.compose.project")
+        svc = labels.get("com.docker.compose.service")
         if svc:
-            svc_to_name[svc] = cname(c)
+            svc_to_name[project, svc] = cname(c)
 
     nodes, edges, nets, vols = [], set(), set(), set()
     for c in containers:
         name = cname(c)
         image = (c.get("Config") or {}).get("Image") or "?"
-        labels = (c.get("Config") or {}).get("Labels", {}) or {}
+        project = projects[name]
         node = {"id": name, "label": f"{name}\n{image}", "style": CONTAINER_STYLE,
                 "width": 160, "height": 60}
 
         attached = [n for n in ((c.get("NetworkSettings") or {}).get("Networks") or {})
                     if n not in BUILTIN_NETS]
         if args.group:
-            project = labels.get("com.docker.compose.project")
             grp = project or (attached[0] if attached else None)
             if grp:
                 node["group"] = str(grp)
@@ -117,11 +119,11 @@ def main():
                 vols.add(m["Name"])
                 edges.add((name, f"vol:{m['Name']}"))
         for target in links_of(c):
-            if target in names and target != name:
+            if target in projects and target != name:
                 edges.add((name, target))
         for dep in depends_on(c):
-            target = svc_to_name.get(dep, dep)
-            if target in names and target != name:
+            target = svc_to_name.get((project, dep), dep)
+            if target in projects and projects[target] == project and target != name:
                 edges.add((name, target))
 
     for net in sorted(nets):
