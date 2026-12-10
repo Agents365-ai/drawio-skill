@@ -1067,6 +1067,96 @@ class TestImportersCli(unittest.TestCase):
                 ],
             )
 
+    def _tf_graph(self, files, *flags):
+        """({node id: label}, {(source, target)}) for {relative path: HCL text}."""
+        with tempfile.TemporaryDirectory() as d:
+            for path, text in files.items():
+                os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+                self._write(os.path.join(d, path), text)
+            graph = json.loads(run("tfimports.py", d, "--no-reduce", *flags).stdout)
+        return (
+            {n["id"]: n["label"] for n in graph["nodes"]},
+            {(e["source"], e["target"]) for e in graph["edges"]},
+        )
+
+    TF_ROLE = 'resource "aws_iam_role" "this" {}\n'
+    TF_LAMBDA = 'resource "aws_lambda_function" "%s" { role = aws_iam_role.this.arn }\n'
+
+    def test_tfimports_same_name_in_two_modules(self):
+        # Each folder is its own module, so every `aws_iam_role.this` is a
+        # separate role and a reference means the one in the same folder.
+        files = {
+            "main.tf": self.TF_ROLE + self.TF_LAMBDA % "root",
+            "modules/api/iam.tf": self.TF_ROLE,
+            "modules/api/main.tf": self.TF_LAMBDA % "api",
+            "modules/worker/main.tf": self.TF_ROLE + self.TF_LAMBDA % "worker",
+        }
+        labels, edges = self._tf_graph(files, "--no-icons")
+        self.assertEqual(
+            labels,
+            {
+                "aws_iam_role.this": "this\naws_iam_role",
+                "aws_lambda_function.root": "root\naws_lambda_function",
+                "modules/api/aws_iam_role.this": "this\naws_iam_role\nmodules/api",
+                "aws_lambda_function.api": "api\naws_lambda_function",
+                "modules/worker/aws_iam_role.this": "this\naws_iam_role\nmodules/worker",
+                "aws_lambda_function.worker": "worker\naws_lambda_function",
+            },
+        )
+        self.assertEqual(
+            edges,
+            {
+                ("aws_lambda_function.root", "aws_iam_role.this"),
+                ("aws_lambda_function.api", "modules/api/aws_iam_role.this"),
+                ("aws_lambda_function.worker", "modules/worker/aws_iam_role.this"),
+            },
+        )
+        labels, _ = self._tf_graph(files)
+        self.assertEqual(labels["modules/api/aws_iam_role.this"], "this\nmodules/api")
+
+    def test_tfimports_same_module_call_in_two_environments(self):
+        env = 'module "vpc" {}\nmodule "eks" { vpc_id = module.vpc.vpc_id }\n'
+        labels, edges = self._tf_graph({"dev/main.tf": env, "prod/main.tf": env})
+        self.assertEqual(
+            labels,
+            {
+                "dev/module.vpc": "module vpc\ndev",
+                "dev/module.eks": "module eks\ndev",
+                "prod/module.vpc": "module vpc\nprod",
+                "prod/module.eks": "module eks\nprod",
+            },
+        )
+        self.assertEqual(
+            edges,
+            {("dev/module.eks", "dev/module.vpc"), ("prod/module.eks", "prod/module.vpc")},
+        )
+
+    def test_tfimports_ambiguous_reference_has_no_edge(self):
+        # The role is not declared next to the lambda, and two other folders
+        # have one: neither may stand in for it.
+        _, edges = self._tf_graph(
+            {
+                "api/main.tf": self.TF_LAMBDA % "api",
+                "auth/main.tf": self.TF_ROLE,
+                "worker/main.tf": self.TF_ROLE,
+            }
+        )
+        self.assertEqual(edges, set())
+
+    def test_tfimports_unique_names_keep_plain_ids(self):
+        labels, edges = self._tf_graph(
+            {"api/main.tf": self.TF_LAMBDA % "api", "auth/main.tf": self.TF_ROLE},
+            "--no-icons",
+        )
+        self.assertEqual(
+            labels,
+            {
+                "aws_lambda_function.api": "api\naws_lambda_function",
+                "aws_iam_role.this": "this\naws_iam_role",
+            },
+        )
+        self.assertEqual(edges, {("aws_lambda_function.api", "aws_iam_role.this")})
+
     def test_tfimports_strip_comments(self):
         strip = load("tfimports").strip_comments
         cases = [
