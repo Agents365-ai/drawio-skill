@@ -2634,6 +2634,16 @@ class TestCiImports(unittest.TestCase):
         "unit:\n  stage: test\n  script: [make test]\n"
     )
 
+    def test_gitlab_empty_needs_has_no_stage_edges(self):
+        # `needs: []` starts a job right away, so it must not wait on the previous stage.
+        self._need_yaml()
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, ".gitlab-ci.yml")
+            self._write(p, self.GITLAB + "lint:\n  stage: test\n  needs: []\n  script: [make lint]\n")
+            graph = json.loads(run("ciimports.py", p).stdout)
+            edges = {(e["source"].split("//")[1], e["target"].split("//")[1]) for e in graph["edges"]}
+            self.assertEqual(edges, {("compile", "unit")})
+
     def test_actions_workflow(self):
         self._need_yaml()
         with tempfile.TemporaryDirectory() as d:

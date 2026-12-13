@@ -119,7 +119,7 @@ def parse_gitlab(spec, wf_id, group_prefix):
         needs = [n for n in needs if n in jobs]
         if needs:
             edges.extend({"source": f"{wf_id}//{n}", "target": f"{wf_id}//{jid}"} for n in needs)
-        else:                                   # stage DAG: all jobs of the previous stage
+        elif job.get("needs") != []:            # stage DAG: all jobs of the previous stage
             stage = job.get("stage") or "test"
             i = order.index(stage) if stage in order else 0
             if i > 0:
