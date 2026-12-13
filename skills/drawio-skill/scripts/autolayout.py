@@ -265,7 +265,10 @@ def page_cells(graph, height, pos, edge_pts, color=True):
             continue
         gx, gy, gw, gh = gbox[p]
         x, y, parent = rebase(gx, gy, p[:-1] if len(p) > 1 else None)
-        gstyle = group_style(gcolor(p[0])[1]) if color else GROUP_STYLE
+        if graph.get("group_style"):
+            gstyle = graph["group_style"]                 # caller-supplied container style
+        else:
+            gstyle = group_style(gcolor(p[0])[1]) if color else GROUP_STYLE
         cells.append(
             f'        <mxCell id="{attr(gid[p])}" value="{attr(glabel[p])}" '
             f'style="{gstyle}" vertex="1" parent="{attr(parent)}">\n'

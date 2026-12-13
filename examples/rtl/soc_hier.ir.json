@@ -1,0 +1,144 @@
+{
+  "schema": "drawio-skill/diagram-ir/v1",
+  "metadata": {
+    "title": "soc_top",
+    "group_style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=none;strokeColor=#000000;verticalAlign=bottom;align=center;"
+  },
+  "nodes": [
+    {
+      "id": "port-irq_o",
+      "label": "irq_o",
+      "kind": "external",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;fontSize=14;",
+      "width": 160,
+      "height": 40,
+      "properties": {
+        "direction": "output",
+        "width": "1"
+      }
+    },
+    {
+      "id": "u-u_ssa-u_dma",
+      "label": "u_dma\n(dma)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "dma",
+        "path": "u_ssa.u_dma",
+        "clocks": "clk_a_i"
+      },
+      "group": "u_ssa <subsys_a>"
+    },
+    {
+      "id": "u-u_ssa-u_xbar",
+      "label": "u_xbar\n(xbar)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "xbar",
+        "path": "u_ssa.u_xbar",
+        "clocks": "clk_a_i"
+      },
+      "group": "u_ssa <subsys_a>"
+    },
+    {
+      "id": "u-u_cdc_fifo",
+      "label": "u_cdc_fifo\n(fifo_async)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "fifo_async",
+        "path": "u_cdc_fifo",
+        "clocks": "clk_a_i,clk_b_i",
+        "params": "#(.W(8))"
+      }
+    },
+    {
+      "id": "u-u_cons",
+      "label": "u_cons\n(consumer)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "consumer",
+        "path": "u_cons",
+        "clocks": "clk_b_i"
+      }
+    },
+    {
+      "id": "u-u_pll",
+      "label": "u_pll\n(pll_macro)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "pll_macro",
+        "path": "u_pll",
+        "clocks": "clk_a_i"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "u-u_cdc_fifo--u-u_cons",
+      "source": "u-u_cdc_fifo",
+      "target": "u-u_cons",
+      "label": "",
+      "kind": "data",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;startArrow=block;startFill=1;jumpStyle=arc;jumpSize=12;",
+      "properties": {
+        "nets": "c_data,c_ready,c_valid",
+        "protocol": "",
+        "bidirectional": true
+      }
+    },
+    {
+      "id": "u-u_cdc_fifo--u-u_ssa-u_xbar",
+      "source": "u-u_cdc_fifo",
+      "target": "u-u_ssa-u_xbar",
+      "label": "",
+      "kind": "data",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;startArrow=block;startFill=1;jumpStyle=arc;jumpSize=12;",
+      "properties": {
+        "nets": "p_data,p_ready,p_valid",
+        "protocol": "",
+        "bidirectional": true
+      }
+    },
+    {
+      "id": "u-u_cons--port-irq_o",
+      "source": "u-u_cons",
+      "target": "port-irq_o",
+      "label": "IRQ",
+      "kind": "data",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=12;",
+      "properties": {
+        "nets": "irq_o",
+        "protocol": "IRQ",
+        "bidirectional": false
+      }
+    },
+    {
+      "id": "u-u_ssa-u_dma--u-u_ssa-u_xbar",
+      "source": "u-u_ssa-u_dma",
+      "target": "u-u_ssa-u_xbar",
+      "label": "AXI4",
+      "kind": "data",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;startArrow=block;startFill=1;jumpStyle=arc;jumpSize=12;",
+      "properties": {
+        "nets": "awaddr,awready,awvalid",
+        "protocol": "AXI4",
+        "bidirectional": true
+      }
+    }
+  ],
+  "views": []
+}

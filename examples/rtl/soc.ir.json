@@ -1,0 +1,106 @@
+{
+  "schema": "drawio-skill/diagram-ir/v1",
+  "metadata": {
+    "title": "soc_top",
+    "group_style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=none;strokeColor=#000000;verticalAlign=bottom;align=center;"
+  },
+  "nodes": [
+    {
+      "id": "port-irq_o",
+      "label": "irq_o",
+      "kind": "external",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;fontSize=14;",
+      "width": 160,
+      "height": 40,
+      "properties": {
+        "direction": "output",
+        "width": "1"
+      }
+    },
+    {
+      "id": "u-u_prod",
+      "label": "u_prod\n(producer)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "producer",
+        "path": "u_prod",
+        "clocks": "clk_a_i"
+      },
+      "group": "domain: clk_a_i"
+    },
+    {
+      "id": "u-u_cdc_fifo",
+      "label": "u_cdc_fifo\n(fifo_async)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "fifo_async",
+        "path": "u_cdc_fifo",
+        "clocks": "clk_a_i,clk_b_i",
+        "params": "#(.W(8))"
+      },
+      "group": "domain: clk_a_i+clk_b_i"
+    },
+    {
+      "id": "u-u_cons",
+      "label": "u_cons\n(consumer)",
+      "kind": "service",
+      "style": "whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;",
+      "width": 200,
+      "height": 70,
+      "properties": {
+        "module": "consumer",
+        "path": "u_cons",
+        "clocks": "clk_b_i"
+      },
+      "group": "domain: clk_b_i"
+    }
+  ],
+  "edges": [
+    {
+      "id": "u-u_cdc_fifo--u-u_cons",
+      "source": "u-u_cdc_fifo",
+      "target": "u-u_cons",
+      "label": "",
+      "kind": "data",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;startArrow=block;startFill=1;jumpStyle=arc;jumpSize=12;",
+      "properties": {
+        "nets": "c_data,c_ready,c_valid",
+        "protocol": "",
+        "bidirectional": true
+      }
+    },
+    {
+      "id": "u-u_cdc_fifo--u-u_prod",
+      "source": "u-u_cdc_fifo",
+      "target": "u-u_prod",
+      "label": "",
+      "kind": "data",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;startArrow=block;startFill=1;jumpStyle=arc;jumpSize=12;",
+      "properties": {
+        "nets": "p_data,p_ready,p_valid",
+        "protocol": "",
+        "bidirectional": true
+      }
+    },
+    {
+      "id": "u-u_cons--port-irq_o",
+      "source": "u-u_cons",
+      "target": "port-irq_o",
+      "label": "IRQ",
+      "kind": "data",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=12;",
+      "properties": {
+        "nets": "irq_o",
+        "protocol": "IRQ",
+        "bidirectional": false
+      }
+    }
+  ],
+  "views": []
+}

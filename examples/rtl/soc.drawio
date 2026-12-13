@@ -1,0 +1,31 @@
+<mxfile host="drawio-skill" agent="diagram-ir" version="3.0.0">
+  <diagram id="system" name="System">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="port-irq_o" value="irq_o" style="whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;fontSize=14;" vertex="1" parent="1" data-model-id="port-irq_o" data-kind="external" data-properties="{&quot;direction&quot;:&quot;output&quot;,&quot;width&quot;:&quot;1&quot;}" data-source-properties="{&quot;direction&quot;:&quot;output&quot;,&quot;width&quot;:&quot;1&quot;}" data-source-label="irq_o" data-provenance="{&quot;path&quot;:&quot;/home/user/drawio-skill/examples/rtl/soc.ir.json&quot;}">
+          <mxGeometry x="60" y="80" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="u-u_prod" value="u_prod (producer)" style="whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1" data-model-id="u-u_prod" data-kind="service" data-properties="{&quot;module&quot;:&quot;producer&quot;,&quot;path&quot;:&quot;u_prod&quot;,&quot;clocks&quot;:&quot;clk_a_i&quot;}" data-source-properties="{&quot;module&quot;:&quot;producer&quot;,&quot;path&quot;:&quot;u_prod&quot;,&quot;clocks&quot;:&quot;clk_a_i&quot;}" data-source-label="u_prod&#10;(producer)" data-provenance="{&quot;path&quot;:&quot;/home/user/drawio-skill/examples/rtl/soc.ir.json&quot;}">
+          <mxGeometry x="290" y="80" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="u-u_cdc_fifo" value="u_cdc_fifo (fifo_async)" style="whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1" data-model-id="u-u_cdc_fifo" data-kind="service" data-properties="{&quot;module&quot;:&quot;fifo_async&quot;,&quot;path&quot;:&quot;u_cdc_fifo&quot;,&quot;clocks&quot;:&quot;clk_a_i,clk_b_i&quot;,&quot;params&quot;:&quot;#(.W(8))&quot;}" data-source-properties="{&quot;module&quot;:&quot;fifo_async&quot;,&quot;path&quot;:&quot;u_cdc_fifo&quot;,&quot;clocks&quot;:&quot;clk_a_i,clk_b_i&quot;,&quot;params&quot;:&quot;#(.W(8))&quot;}" data-source-label="u_cdc_fifo&#10;(fifo_async)" data-provenance="{&quot;path&quot;:&quot;/home/user/drawio-skill/examples/rtl/soc.ir.json&quot;}">
+          <mxGeometry x="60" y="230" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="u-u_cons" value="u_cons (consumer)" style="whiteSpace=wrap;html=1;rounded=0;fontSize=18;strokeWidth=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1" data-model-id="u-u_cons" data-kind="service" data-properties="{&quot;module&quot;:&quot;consumer&quot;,&quot;path&quot;:&quot;u_cons&quot;,&quot;clocks&quot;:&quot;clk_b_i&quot;}" data-source-properties="{&quot;module&quot;:&quot;consumer&quot;,&quot;path&quot;:&quot;u_cons&quot;,&quot;clocks&quot;:&quot;clk_b_i&quot;}" data-source-label="u_cons&#10;(consumer)" data-provenance="{&quot;path&quot;:&quot;/home/user/drawio-skill/examples/rtl/soc.ir.json&quot;}">
+          <mxGeometry x="290" y="230" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-system-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;startArrow=block;startFill=1;jumpStyle=arc;jumpSize=12;" edge="1" parent="1" source="u-u_cdc_fifo" target="u-u_cons" data-model-id="u-u_cdc_fifo--u-u_cons" data-kind="data" data-properties="{&quot;nets&quot;:&quot;c_data,c_ready,c_valid&quot;,&quot;protocol&quot;:&quot;&quot;,&quot;bidirectional&quot;:true}" data-source-properties="{&quot;nets&quot;:&quot;c_data,c_ready,c_valid&quot;,&quot;protocol&quot;:&quot;&quot;,&quot;bidirectional&quot;:true}" data-source-label="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-system-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;startArrow=block;startFill=1;jumpStyle=arc;jumpSize=12;" edge="1" parent="1" source="u-u_cdc_fifo" target="u-u_prod" data-model-id="u-u_cdc_fifo--u-u_prod" data-kind="data" data-properties="{&quot;nets&quot;:&quot;p_data,p_ready,p_valid&quot;,&quot;protocol&quot;:&quot;&quot;,&quot;bidirectional&quot;:true}" data-source-properties="{&quot;nets&quot;:&quot;p_data,p_ready,p_valid&quot;,&quot;protocol&quot;:&quot;&quot;,&quot;bidirectional&quot;:true}" data-source-label="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-system-2" value="IRQ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=14;strokeWidth=2;strokeColor=#000000;fontColor=#000000;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=12;" edge="1" parent="1" source="u-u_cons" target="port-irq_o" data-model-id="u-u_cons--port-irq_o" data-kind="data" data-properties="{&quot;nets&quot;:&quot;irq_o&quot;,&quot;protocol&quot;:&quot;IRQ&quot;,&quot;bidirectional&quot;:false}" data-source-properties="{&quot;nets&quot;:&quot;irq_o&quot;,&quot;protocol&quot;:&quot;IRQ&quot;,&quot;bidirectional&quot;:false}" data-source-label="IRQ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

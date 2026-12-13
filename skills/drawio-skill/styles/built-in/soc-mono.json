@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema.json",
+  "name": "soc-mono",
+  "version": 1,
+  "default": false,
+  "source": { "type": "built-in" },
+  "confidence": "high",
+  "palette": {
+    "primary":   { "fillColor": "#ffffff", "strokeColor": "#000000" },
+    "success":   { "fillColor": "#ffffff", "strokeColor": "#000000" },
+    "warning":   { "fillColor": "#ffffff", "strokeColor": "#000000" },
+    "accent":    { "fillColor": "#ffffff", "strokeColor": "#000000" },
+    "danger":    { "fillColor": "#ffffff", "strokeColor": "#000000" },
+    "neutral":   { "fillColor": "#f5f5f5", "strokeColor": "#666666" },
+    "secondary": { "fillColor": "#f5f5f5", "strokeColor": "#000000" }
+  },
+  "roles": {
+    "service":  "primary",
+    "database": "primary",
+    "queue":    "primary",
+    "gateway":  "primary",
+    "error":    "danger",
+    "external": "neutral",
+    "security": "secondary"
+  },
+  "shapes": {
+    "service":   "rounded=0",
+    "database":  "rounded=0",
+    "queue":     "rounded=0",
+    "decision":  "rhombus",
+    "external":  "rounded=0;dashed=1",
+    "container": "rounded=0;verticalAlign=bottom"
+  },
+  "font": {
+    "fontFamily": "Helvetica",
+    "fontSize": 18,
+    "titleFontSize": 18,
+    "titleBold": false
+  },
+  "edges": {
+    "style": "rounded=0;html=1;jumpStyle=arc;jumpSize=12",
+    "arrow": "endArrow=block;endFill=1",
+    "dashedFor": ["optional", "reserved"]
+  },
+  "extras": {
+    "sketch": false,
+    "globalStrokeWidth": 2,
+    "fontColor": "#000000",
+    "edgeColor": "#000000"
+  }
+}

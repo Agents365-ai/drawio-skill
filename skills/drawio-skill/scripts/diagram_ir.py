@@ -521,6 +521,8 @@ def write_drawio(ir, path, views=None, direction="TB"):
                     links[nid] = f"data:page/id,{targets[(current + 1) % len(targets)]}"
         graph = ir_to_graph(ir, view.get("nodes"), prefix=prefix, links=links)
         graph["direction"] = view.get("direction", direction)
+        if ir["metadata"].get("group_style"):
+            graph["group_style"] = ir["metadata"]["group_style"]
         try:
             height, pos, edge_pts = al.layout(al.build_dot(graph))
             page_xml = al.wrap_page(
