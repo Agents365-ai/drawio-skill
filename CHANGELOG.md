@@ -5,6 +5,18 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 semantic-ish versioning (the `metadata.version` field in
 `skills/drawio-skill/SKILL.md`).
 
+## [Unreleased]
+
+### Security
+
+- **timelapse: links in an untrusted history are no longer extracted** (#175):
+  `timelapse.py` unpacked each commit's `git archive` tar unfiltered, so on
+  Python before 3.14 a committed symlink pointing outside the temporary folder
+  was written to disk, and the importer could read host files through it. Only
+  regular files and directories are now extracted; symlinks, hard links,
+  device entries and any path escaping the folder are dropped, with PEP 706
+  `filter="data"` applied on top where the running Python has it.
+
 ## [3.5.0] - 2026-11-22
 
 ### Fixed

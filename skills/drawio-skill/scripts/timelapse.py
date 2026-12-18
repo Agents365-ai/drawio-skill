@@ -78,13 +78,40 @@ def history(root, subpath):
     return list(reversed(rows))                        # oldest first
 
 
+def safe_members(tf, dest):
+    """Archive members that are safe to write under dest.
+
+    The repository may be someone else's, and a commit can store a symlink to
+    any host path, which ``git archive`` keeps. Only regular files and
+    directories are kept (an importer never needs a link), and any entry whose
+    path would land outside dest is dropped.
+    """
+    base = os.path.realpath(dest)
+    for m in tf.getmembers():
+        if not (m.isfile() or m.isdir()):
+            continue                                   # symlink, hard link, device, fifo
+        target = os.path.realpath(os.path.join(base, m.name))
+        if os.path.commonpath([base, target]) != base:
+            continue                                   # absolute or ../ escape
+        yield m
+
+
+def safe_extract(tf, dest):
+    """Extract tf into dest, keeping only safe_members()."""
+    members = list(safe_members(tf, dest))
+    if hasattr(tarfile, "data_filter"):                # PEP 706 (3.12, backported)
+        tf.extractall(dest, members=members, filter="data")
+    else:
+        tf.extractall(dest, members=members)
+
+
 def extract_tree(root, commit, subpath, dest):
     """Extract subpath of `commit` into dest via git archive. False if absent."""
     code, tar_bytes = git(root, "archive", commit, subpath or ".")
     if code != 0 or not tar_bytes:
         return False
     with tarfile.open(fileobj=io.BytesIO(tar_bytes)) as tf:
-        tf.extractall(dest)                            # git-authored tar; trusted
+        safe_extract(tf, dest)
     return True
 
 

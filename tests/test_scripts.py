@@ -13,10 +13,13 @@ auto-layout is exercised through to_drawio() with synthetic node positions.
 import base64
 import gzip
 import importlib.util
+import io
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import types
 import unittest
@@ -1749,6 +1752,60 @@ class TestImportersCli(unittest.TestCase):
         # the embedded frame payload carries per-commit counts
         self.assertIn('"n": 9', html)
         self.assertIn('"e": 12', html)
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_timelapse_extract_tree_drops_symlinks(self):
+        # Issue #175: a committed symlink must not be written into the work tree,
+        # or an importer could read host files through it.
+        tl = load("timelapse")
+        with tempfile.TemporaryDirectory() as d:
+            secret = os.path.join(d, "secret.py")
+            with open(secret, "w") as f:
+                f.write("import host_only\n")
+            repo = os.path.join(d, "repo")
+            os.mkdir(repo)
+            with open(os.path.join(repo, "app.py"), "w") as f:
+                f.write("import os\n")
+            os.symlink(secret, os.path.join(repo, "abs_link.py"))
+            os.symlink("../secret.py", os.path.join(repo, "rel_link.py"))
+            os.symlink(d, os.path.join(repo, "dir_link"))
+            git = ["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t"]
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            subprocess.run(git + ["add", "-A"], check=True)
+            subprocess.run(git + ["commit", "-qm", "init"], check=True)
+            dest = os.path.join(d, "out")
+            os.mkdir(dest)
+            self.assertTrue(tl.extract_tree(repo, "HEAD", "", dest))
+            self.assertTrue(os.path.isfile(os.path.join(dest, "app.py")))
+            for name in ("abs_link.py", "rel_link.py", "dir_link"):
+                self.assertFalse(os.path.lexists(os.path.join(dest, name)), name)
+
+    def test_timelapse_safe_extract_drops_escaping_paths(self):
+        tl = load("timelapse")
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as tf:
+            for name in ("ok/a.py", "../evil.py", "/tmp/abs_evil.py"):
+                info = tarfile.TarInfo(name)
+                info.size = 2
+                tf.addfile(info, io.BytesIO(b"x\n"))
+            link = tarfile.TarInfo("hard")
+            link.type = tarfile.LNKTYPE
+            link.linkname = "/etc/hosts"
+            tf.addfile(link)
+        buf.seek(0)
+        with tempfile.TemporaryDirectory() as d:
+            dest = os.path.join(d, "out")
+            os.mkdir(dest)
+            with tarfile.open(fileobj=buf) as tf:
+                tl.safe_extract(tf, dest)
+            self.assertTrue(os.path.isfile(os.path.join(dest, "ok", "a.py")))
+            self.assertFalse(os.path.exists(os.path.join(d, "evil.py")))
+            self.assertFalse(os.path.lexists(os.path.join(dest, "hard")))
+            written = sorted(
+                os.path.relpath(os.path.join(r, f), dest)
+                for r, _, fs in os.walk(dest) for f in fs
+            )
+            self.assertEqual(written, [os.path.join("ok", "a.py")])
 
     # A container ("Tier") holding A + B, an ungrouped cylinder DB, one labeled edge.
     EXPLAIN_PAGE = (
