@@ -5,7 +5,7 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 semantic-ish versioning (the `metadata.version` field in
 `skills/drawio-skill/SKILL.md`).
 
-## [Unreleased]
+## [3.5.1] - 2026-12-18
 
 ### Security
 
@@ -16,6 +16,53 @@ semantic-ish versioning (the `metadata.version` field in
   regular files and directories are now extracted; symlinks, hard links,
   device entries and any path escaping the folder are dropped, with PEP 706
   `filter="data"` applied on top where the running Python has it.
+- **PR diff: refs that look like options are refused** (#156): `prdiff.py`
+  passed `--base` / `--head` straight to `git diff` and `git show`, so a value
+  such as `--output=/tmp/x` made git write a file. A ref starting with `-` now
+  exits with an error before git runs (#158).
+
+### Fixed
+
+- **Kubernetes importer: unparseable files are skipped**: one Helm template or
+  a `tsconfig.json` with comments no longer ends the scan with a traceback;
+  the file is skipped with a warning, as `ciimports.py` already did (#150).
+- **Terraform importer: comment markers inside strings**: comments are now
+  stripped by a scanner that skips quoted strings (including `${...}`, escaped
+  quotes and `$${`), so `"https://${aws_lb.main.dns_name}"` keeps its edge and
+  an S3 glob such as `"${aws_s3_bucket.b.arn}/*"` no longer swallows the
+  following resources (#151).
+- **Terraform importer: same-named resources in different folders**: blocks
+  are keyed by folder and address, so `aws_iam_role.this` in two modules stays
+  two nodes; a name used in several folders gets the folder in its id and
+  label (#170).
+- **Python importers: BOM and coding lines**: `pyimports.py` and
+  `pyclasses.py` decode modules as Python does, so a UTF-8 BOM no longer drops
+  a module and a PEP 263 `coding:` line no longer crashes the run (#152).
+- **Go, Rust and JS importers: comments are not code**: commented-out imports
+  no longer add edges, and a `)` or `;` inside a comment no longer cuts off
+  the rest of an import block or `use` group (#154, #155, #157).
+- **Protobuf importer**: field and rpc types resolve from the enclosing scope
+  first, as protoc does, so a nested `Cart.Item` no longer hijacks every
+  `Item` (#159); `option` and `extend` statements, including aggregate options
+  and options inside a `oneof`, are skipped instead of read as fields (#160);
+  hex enum values such as `0x1F` are read whole (#162); proto2 groups become
+  nested messages with their fields and edge (#163).
+- **GraphQL ER importer**: a field's type ends before its default value
+  (#164); one-line `type` and `enum` bodies split on spaces (#165); escaped
+  `\"""` inside a block description no longer ends it and hides the types
+  after it (#166, closes #167); a definition without a body no longer takes the
+  next definition's fields, and a union no longer swallows a following
+  `directive` or `schema` (#168).
+- **Compose importer: `depends_on` stays in its project**: with two running
+  stacks that both have a `db` service, each web service now links to its own
+  project's `db` (#169).
+- **CI importer: GitLab `needs: []`**: a job with an empty `needs` list no
+  longer gets edges from the previous stage (#173, closes #172).
+
+### Changed
+
+- **CI**: a read-only SkillAttest security scan runs on pull requests (#171).
+- **Docs**: both READMEs gain a Support section before Author (#161).
 
 ## [3.5.0] - 2026-11-22
 
