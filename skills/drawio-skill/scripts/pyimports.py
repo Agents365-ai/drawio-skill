@@ -11,7 +11,9 @@ autolayout.py:
 
 Transitive reduction uses Graphviz `tred` (drops edges implied by a longer
 path); pass --no-reduce to keep every import edge. Only intra-project imports
-are kept — third-party and stdlib imports are ignored.
+are kept — third-party and stdlib imports are ignored. Hidden directories,
+virtualenvs and conda environments (a pyvenv.cfg file or a conda-meta/ folder
+marks one), site-packages, dist-packages and node_modules are skipped.
 
 Usage: python3 pyimports.py <project_dir> [-o graph.json] [--direction TB|LR] [--no-reduce]
 """
@@ -36,7 +38,17 @@ def discover(root):
         else ""
     )
     modules = {}
-    for dirpath, _, files in os.walk(root):
+    for dirpath, dirs, files in os.walk(root):
+        # Skip hidden dirs, virtualenvs and conda envs (pyvenv.cfg or
+        # conda-meta/ marks one) and installed packages.
+        dirs[:] = [
+            d
+            for d in dirs
+            if not d.startswith(".")
+            and d not in ("site-packages", "dist-packages", "node_modules")
+            and not os.path.isfile(os.path.join(dirpath, d, "pyvenv.cfg"))
+            and not os.path.isdir(os.path.join(dirpath, d, "conda-meta"))
+        ]
         for fn in files:
             if not fn.endswith(".py"):
                 continue
