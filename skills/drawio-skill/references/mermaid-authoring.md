@@ -30,6 +30,7 @@ Condensed from the upstream reference (jgraph/drawio-mcp `shared/mermaid-referen
 - **Node IDs are identifiers** (`A`, `node_1`) — no spaces, no trailing punctuation, avoid reserved words (`end`, `class`, `subgraph`). Display text goes in brackets/quotes: `A["User's Account"]`.
 - **One statement per line**; quote labels containing `:`, `-`, parentheses, or non-ASCII (use `"`, not `'`).
 - Only `<br>`, `<b>`, `<i>`, `<u>` are reliable HTML in labels; hex colors only (`#fff`, never `rgb()`).
+- **No Font Awesome icons in labels** (`fa:fa-car Car`, `fab:`, `fas:` …): draw.io does not draw them, so the prefix shows up as literal text or is dropped. Write plain text, and add vendor icons afterwards in XML via `shapesearch.py` / `aiicons.py`.
 - Styling: `style A fill:#f9f,stroke:#333`, reusable `classDef x fill:#dfd` + `A:::x`, edge `linkStyle 0 stroke:#f00`.
 - **Never apply `--layout` to a Mermaid-converted file** — it is already laid out.
 - Match label language to the user's language.

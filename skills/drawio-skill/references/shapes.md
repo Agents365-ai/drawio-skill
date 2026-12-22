@@ -6,7 +6,7 @@ electrical or P&ID part — or any time you'd otherwise *guess* a `style=` strin
 
 There are two ways to get a style:
 
-1. **Search the official shape index** (`scripts/shapesearch.py`) — 10,446 real
+1. **Search the official shape index** (`scripts/shapesearch.py`) — 10,807 real
    draw.io palette shapes with their exact `style`, `w`, `h`. Use this for
    branded/vendor icons and anything non-trivial. **Always prefer a searched
    style over a hand-written `shape=mxgraph.*` guess** — guessed stencil names
@@ -148,4 +148,5 @@ These are stable enough to write without searching. Combine with `whiteSpace=wra
 - `sketch=1;` gives a hand-drawn look (set globally via a style preset instead when possible).
 
 For richer per-shape detail, the upstream source is jgraph/drawio-mcp's
-`shared/style-reference.md` (Apache-2.0).
+`shared/style-reference.md` (Apache-2.0 up to 2026-12-20; AGPL v3 since
+2026-12-21, so read it but do not copy text from newer versions).
