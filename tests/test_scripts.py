@@ -850,6 +850,47 @@ class TestImportersCli(unittest.TestCase):
                 [("m.B", "m.A"), ("n.D", "n.C")],
             )
 
+    def test_python_importers_skip_installed_and_hidden_dirs(self):
+        # A virtualenv in the project (uv and Poetry put one at .venv) holds
+        # installed packages, not project modules: they must not become nodes,
+        # as node_modules, vendor/ and target/ don't for the JS/Go/Rust importers.
+        # A conda env also holds a copy of the standard library, and a Debian
+        # package build stages the installed modules under dist-packages.
+        with tempfile.TemporaryDirectory() as d:
+            self._write(os.path.join(d, "a.py"), "import b\n")
+            self._write(os.path.join(d, "b.py"), "class Base: pass\nclass Child(Base): pass\n")
+            os.makedirs(os.path.join(d, "app"))
+            self._write(os.path.join(d, "app", "c.py"), "from b import Child\nclass Leaf(Child): pass\n")
+            installed = {
+                ".venv/pyvenv.cfg": "home = /usr/bin\n",
+                ".venv/lib/python3.12/site-packages/dep.py": "import b\nclass Base: pass\n",
+                ".eggs/dep-1.0-py3.12.egg/dep.py": "class Base: pass\n",
+                "env/pyvenv.cfg": "home = /usr/bin\n",
+                "env/bin/activate_this.py": "import os\nclass Base: pass\n",
+                "envs/dev/lib/python3.12/site-packages/six.py": "class Base: pass\n",
+                "conda/conda-meta/history": "",
+                "conda/lib/python3.12/abc.py": "class Base: pass\n",
+                "node_modules/node-gyp/gyp/gyp_main.py": "import b\nclass Base: pass\n",
+                "debian/python3-dep/usr/lib/python3/dist-packages/dep.py": "import b\nclass Base: pass\n",
+            }
+            for rel, text in installed.items():
+                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+                self._write(os.path.join(d, rel), text)
+            imports = json.loads(run("pyimports.py", d, "--no-reduce").stdout)
+            self.assertEqual({n["id"] for n in imports["nodes"]}, {"a", "b", "app.c"})
+            self.assertEqual(
+                sorted((e["source"], e["target"]) for e in imports["edges"]),
+                [("a", "b"), ("app.c", "b")],
+            )
+            classes = json.loads(run("pyclasses.py", d, "--no-reduce").stdout)
+            self.assertEqual(
+                {n["id"] for n in classes["nodes"]}, {"b.Base", "b.Child", "app.c.Leaf"}
+            )
+            self.assertEqual(
+                sorted((e["source"], e["target"]) for e in classes["edges"]),
+                [("app.c.Leaf", "b.Child"), ("b.Child", "b.Base")],
+            )
+
     def test_jsimports_edge(self):
         # Node ids are the module basename without extension: a, b.
         with tempfile.TemporaryDirectory() as d:

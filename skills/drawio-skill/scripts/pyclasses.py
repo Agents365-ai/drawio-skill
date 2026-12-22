@@ -13,7 +13,9 @@ Only inheritance is resolved (statically reliable); base classes are matched
 by name, preferring a class in the same module. External bases (object,
 Exception, third-party) are ignored. This is a *class structure* view, not a
 function-level call graph — static call resolution in Python is unreliable, so
-that is deliberately out of scope.
+that is deliberately out of scope. It skips the same directories as
+pyimports.py: hidden ones, virtualenvs, conda environments and installed
+packages.
 
 Usage: python3 pyclasses.py <project_dir> [-o graph.json] [--direction TB|LR]
                                           [--group] [--no-reduce]
@@ -33,7 +35,16 @@ def discover(root):
     root = os.path.abspath(root)
     base = os.path.basename(root) if os.path.exists(os.path.join(root, "__init__.py")) else ""
     modules = {}
-    for dirpath, _, files in os.walk(root):
+    for dirpath, dirs, files in os.walk(root):
+        # Skip hidden dirs, environments and installed packages (as pyimports.py).
+        dirs[:] = [
+            d
+            for d in dirs
+            if not d.startswith(".")
+            and d not in ("site-packages", "dist-packages", "node_modules")
+            and not os.path.isfile(os.path.join(dirpath, d, "pyvenv.cfg"))
+            and not os.path.isdir(os.path.join(dirpath, d, "conda-meta"))
+        ]
         for fn in files:
             if not fn.endswith(".py"):
                 continue
