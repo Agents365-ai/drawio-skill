@@ -17,7 +17,7 @@
 | 大图自动布局 | 否 — 手动摆放、易重叠 | 是 — Graphviz 布点、正交路由、嵌套容器 |
 | 结构校验 | 否 | 是 — 确定性 `.drawio` linter |
 | 官方形状搜索 | 否 — 靠猜、变空白框 | 是 — 1 万+ AWS/Azure/GCP/UML 形状的精确 style |
-| AI/LLM 品牌图标 | 否 — 没有 | 是 — 321 个 logo（OpenAI/Claude/Gemini/…）经 aiicons.py |
+| AI/LLM 品牌图标 | 否 — 没有 | 是 — 311 个品牌（OpenAI/Claude/Gemini/…）经 aiicons.py |
 | 动画连接线 | 否 | 是 — `flowAnimation=1` 数据流可视化 |
 | ML/DL 模型图 | 否 | 是 — 张量形状标注、层类型配色 |
 | 配色方案 | 随机/不一致 | 7 色语义系统（蓝=服务、绿=数据库、紫=安全…） |
@@ -33,7 +33,7 @@
 |---------|-----------|---------------|-------------------|--------------|
 | **方式** | 纯 SKILL.md | MCP 服务 / Claude Code 插件 / Project | YAML DSL + CLI（MCP 可选） | Claude Code 插件 |
 | **依赖** | 仅 draw.io 桌面版 | draw.io 桌面版 | draw.io 桌面版（MCP 可选） | draw.io 插件 + 浏览器 |
-| **多智能体** | ✅ 6 个平台 | ⚠️ MCP 宿主（Claude、Cursor、VS Code） | ✅ Claude / Gemini / Codex | ❌ 仅 Claude Code |
+| **多智能体** | ✅ 任意 Agent Skills 宿主 | ⚠️ MCP 宿主（Claude、Cursor、VS Code） | ✅ Claude / Gemini / Codex | ❌ 仅 Claude Code |
 | **自检** | ✅ 2 轮视觉自检（读取 PNG） | ❌ | ✅ 校验 + 严格模式 | ❌ 仅截图 |
 | **迭代审查** | ✅ 5 轮循环 | ❌ 一次生成 | ✅ 3 种工作流（create/edit/replicate） | ❌ |
 | **布局指南** | ✅ 按复杂度分级 + 网格对齐 | ✅ 基础间距 | ✅ design-system | ❌ |
@@ -42,7 +42,7 @@
 | **ML/DL 图** | ✅ 张量标注、层配色 | ❌ | ❌ | ❌ |
 | **配色系统** | ✅ 7 色语义 | ❌ | ✅ 6 种主题 | ❌ |
 | **官方形状搜索** | ✅ 1 万+ 形状（本地） | ✅ 1 万+ 形状（MCP） | ❌ | ❌ |
-| **AI/LLM 品牌图标** | ✅ 321 个（lobe-icons） | ❌ | ❌ | ❌ |
+| **AI/LLM 品牌图标** | ✅ 311 个（lobe-icons） | ❌ | ❌ | ❌ |
 | **容器/分组** | ✅ swimlane + group | ✅ 详细 | ❌ | ❌ |
 | **嵌入式导出** | ✅ `--embed-diagram` | ✅ | ❌ | ❌ |
 | **连线路由** | ✅ 走廊 + waypoints | ✅ 箭头间距规则 + libavoid 自动绕行 | ❌ | ❌ |

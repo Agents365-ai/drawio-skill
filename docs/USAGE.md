@@ -106,7 +106,7 @@ python3 scripts/shapesearch.py "aws lambda" --limit 5
 
 ## AI / LLM brand logos
 
-draw.io ships no modern AI/LLM logos, so an LLM-app diagram renders as generic boxes. `aiicons.py` resolves a brand name to a draw.io image style for any of 321 logos (OpenAI, Claude, Gemini, Mistral, Llama, Ollama, LangChain…) from [lobe-icons](https://github.com/lobehub/lobe-icons) (MIT):
+draw.io ships no modern AI/LLM logos, so an LLM-app diagram renders as generic boxes. `aiicons.py` resolves a brand name to a draw.io image style for any of 311 brands (OpenAI, Claude, Gemini, Mistral, Llama, Ollama, LangChain…) from [lobe-icons](https://github.com/lobehub/lobe-icons) (MIT):
 
 ```bash
 python3 scripts/aiicons.py "claude" --json      # CDN-referenced (default)

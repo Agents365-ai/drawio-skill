@@ -31,7 +31,6 @@
 - **可视化代码库** —— Python / JS-TS / Go / Rust 项目的导入关系图与 Python 类继承层级，Graphviz 布点、传递约简、按子包嵌套的容器
 - **IaC 与实时基础设施** —— Terraform、Kubernetes、docker-compose 配置直接变成带**官方 AWS / Azure / GCP / K8s 图标**的架构图；也能从 `terraform show -json`、`docker inspect`、`kubectl get -o json` 画出**真正在运行**的东西
 - **Schema 与流水线** —— SQL DDL → ER 图，OpenAPI/Swagger → 按 HTTP 方法着色的 API 图，AsyncAPI → 事件驱动架构图，Protocol Buffers → 消息/服务图，GitHub Actions / GitLab CI → 流水线 DAG
-
 - **确定性引擎** —— 序列图自动计算 lifeline 与激活条；多页 C4 模型支持点击下钻
 
 **让图长期保持真实**
@@ -46,7 +45,7 @@
 
 - **一条命令二次利用** —— 交互式 HTML 查看器（平移/缩放/搜索）、PowerPoint 演示稿（每页为栅格图片，不能单独编辑图形）、数据流动画 SVG、Mermaid 或 Markdown 导出、点击式排查手册、高管摘要压缩
 - **换肤与增强** —— 样式预设（自定义或内置 `dark`/`corporate`……）、布局不动的双语标签变体、数据驱动的热力图、地铁图模式
-- **10,000+ 官方形状 + 321 个 AI/LLM logo** —— 精确解析 AWS / Cisco / K8s / UML 图标 style 而不靠猜，外加 draw.io 自身没有的品牌 logo
+- **10,000+ 官方形状 + 311 个 AI/LLM logo + 71 个 Databricks 图标** —— 精确解析 AWS / Cisco / K8s / UML 图标 style 而不靠猜，外加 draw.io 自身没有的品牌与产品 logo
 - **统一 CLI，可选 MCP 服务** —— `diagramctl doctor/build/sync/views/query/test/review/whatif/story/publish/transform`，核心工作流纯标准库且默认离线；MCP 服务把同样能力暴露给 Claude Desktop、Cursor、VS Code、Codex 等任何 MCP host。可移植到任何兼容 Agent Skills 的 agent，无需常驻服务
 
 ## 🗺️ 功能全景
@@ -192,7 +191,7 @@ python3 scripts/drawiohtml.py architecture.drawio -o architecture.html
 
 | 阶段 | 工具 |
 | --- | --- |
-| **导入** | 16 个提取器：**Python · JS/TS · Go / Rust** 导入关系图、**Python 类继承**、**Terraform / Kubernetes / docker-compose**（官方云图标）、从 `terraform show -json` / `docker inspect` / `kubectl get -o json` 提取的**实时**基础设施、**SQL DDL → ER 图**、**OpenAPI → API 图**（按 HTTP 方法着色）、**AsyncAPI → 事件驱动架构图**、**Protobuf → 消息/服务图**、**GraphQL SDL → 实体类型图**、**GitHub Actions + GitLab CI → DAG** |
+| **导入** | 16 个提取器：**Python · JS/TS · Go · Rust** 导入关系图、**Python 类继承**、**Terraform / Kubernetes / docker-compose**（官方云图标）、从 `terraform show -json` / `docker inspect` / `kubectl get -o json` 提取的**实时**基础设施、**SQL DDL → ER 图**、**OpenAPI → API 图**（按 HTTP 方法着色）、**AsyncAPI → 事件驱动架构图**、**Protobuf → 消息/服务图**、**GraphQL SDL → 实体类型图**、**GitHub Actions + GitLab CI → DAG** |
 | **对比与演进** | `drawiodiff.py` 用颜色标出两张图或两个实时快照的漂移（新增=绿、删除=红、变更=橙）；`timelapse.py` 把 git 历史重放成 HTML 播放器；`prdiff.py` 在 CI 里渲染 PR diff |
 | **二次利用** | `explain.py` → Markdown，`drawiohtml.py` → 平移缩放搜索的 HTML 查看器，`drawio2pptx.py` → 演示稿，`svgflow.py` → 动画 SVG，`drawio2mermaid.py` → diagrams-as-code，`runbook.py` → 点击式排查应用，`compress.py` → 可下钻的高管摘要，`buildup.py` → 自动绘制播放器，`tubemap.py` → 地铁图 |
 | **换肤与增强** | `restyle.py` 按色相重映射应用预设，`relabel.py` 布局不动地生成翻译变体，`heatmap.py` 按指标 CSV/JSON 给节点上色，`edgeports.py` 解开形状边界上堆叠的连线 |
@@ -239,7 +238,9 @@ python3 scripts/shapesearch.py "aws lambda" --limit 5
 
 ## 🤖 AI / LLM 品牌图标
 
-draw.io **没有**任何现代 AI/LLM 品牌图标，所以画 LLM 应用架构时只能是一堆方框。`aiicons.py` 能把品牌名解析成 draw.io 图片样式，覆盖 [lobe-icons](https://github.com/lobehub/lobe-icons)（MIT）的 **321 个图标**（OpenAI、Claude、Gemini、Mistral、Llama、Cohere、DeepSeek、Qwen、Ollama、LangChain、HuggingFace……），并经 [simple-icons](https://simpleicons.org)（CC0）补充 **18 个数据存储品牌**（Redis、Postgres、MongoDB、Qdrant、Milvus、Supabase……），适合 RAG 架构图。
+draw.io **没有**任何现代 AI/LLM 品牌图标，所以画 LLM 应用架构时只能是一堆方框。`aiicons.py` 能把品牌名解析成 draw.io 图片样式，覆盖 [lobe-icons](https://github.com/lobehub/lobe-icons)（MIT）的 **311 个品牌**（OpenAI、Claude、Gemini、Mistral、Llama、Cohere、DeepSeek、Qwen、Ollama、LangChain、HuggingFace……），并经 [simple-icons](https://simpleicons.org)（CC0）补充 **18 个数据存储品牌**（Redis、Postgres、MongoDB、Qdrant、Milvus、Supabase……），适合 RAG 架构图。
+
+画 Databricks 湖仓架构？`dbxicons.py` 用同样方式解析 **71 个 Databricks 产品图标**（Unity Catalog、Lakeflow Jobs、DLT、Databricks SQL、Mosaic AI……），图标来自社区项目 [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons)；详见 [references/databricks.md](skills/drawio-skill/references/databricks.md)。
 
 ```bash
 python3 scripts/aiicons.py "claude" --json      # CDN 引用（默认）
@@ -282,19 +283,19 @@ Skill 会提取配色、形状、字体和连线风格，渲染预览图，**确
 | ------ | ------ | ------ | ------ | ------ |
 | **方式** | 纯 SKILL.md + 可选 MCP 服务 | MCP 服务 / Claude Code 插件 / Project | YAML DSL + CLI（MCP 可选） | Claude Code 插件 |
 | **依赖** | 仅 draw.io 桌面版 | draw.io 桌面版 | draw.io 桌面版（MCP 可选） | draw.io 插件 + 浏览器 |
-| **多智能体支持** | ✅ 6 个平台 | ⚠️ MCP 宿主（Claude、Cursor、VS Code） | ✅ Claude / Gemini / Codex | ❌ 仅 Claude Code |
+| **多智能体支持** | ✅ 任意 Agent Skills 宿主 | ⚠️ MCP 宿主（Claude、Cursor、VS Code） | ✅ Claude / Gemini / Codex | ❌ 仅 Claude Code |
 | **自检 + 自动修复** | ✅ 2 轮（读取 PNG） | ❌ | ✅ 校验 + 严格模式 | ❌ 仅截图 |
 | **迭代审查** | ✅ 5 轮循环 | ❌ 一次生成 | ✅ 3 种工作流 | ❌ |
-| **图表预设** | ✅ 7 种 | ❌ | ✅ 论文模式分类 | ❌ |
+| **图表预设** | ✅ 11 种 | ❌ | ✅ 论文模式分类 | ❌ |
 | **Mermaid 作图** | ✅ 28 种（CLI ≥ 30） | ✅ | ❌ | ❌ |
 | **ML/DL 图** | ✅ 张量标注、层配色 | ❌ | ❌ | ❌ |
 | **配色系统** | ✅ 7 色语义 | ❌ | ✅ 6 种主题 | ❌ |
 | **官方形状搜索** | ✅ 1 万+ 形状（本地） | ✅ 1 万+ 形状（MCP） | ❌ | ❌ |
-| **AI/LLM 品牌图标** | ✅ 321 + 18 数据存储 | ❌ | ❌ | ❌ |
+| **AI/LLM 品牌图标** | ✅ 311 + 18 数据存储，71 Databricks | ❌ | ❌ | ❌ |
 | **浏览器降级** | ✅ diagrams.net URL（查看 + 可编辑） | ✅ diagrams.net URL（插件）+ 内联预览 | ✅ 通过可选 MCP | ✅ diagrams.net viewer（主要） |
 | **零配置** | ✅ 复制 `skills/drawio-skill/` | ✅ | ✅ 桌面版模式 | ❌ 需安装插件 |
 
-> **在用官方 jgraph 插件？** [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp) 现已提供官方 Claude Code 插件（`/plugin install drawio@drawio`），同样生成 `.drawio` 并通过桌面版 CLI 导出。drawio-skill 与之互补 —— 当你需要代码 / IaC / SQL / OpenAPI / AsyncAPI / Protobuf 导入器、AI 品牌图标、确定性时序图与 C4 生成器、自检 + 审查循环以及交互式 HTML 查看器，且只想用单个 SKILL.md、无需 MCP 服务时，选它。
+> **在用官方 jgraph 插件？** [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp) 现已提供官方 Claude Code 插件（`/plugin install drawio@drawio`），同样生成 `.drawio` 并通过桌面版 CLI 导出。drawio-skill 与之互补 —— 当你需要代码 / IaC / SQL / OpenAPI / AsyncAPI / Protobuf 导入器、AI 品牌图标、确定性时序图与 C4 生成器、自检 + 审查循环以及交互式 HTML 查看器，且只想用单个 SKILL.md、不必依赖 MCP 服务时，选它。
 
 完整对比 + 核心优势总结见 [docs/COMPARISON_CN.md](docs/COMPARISON_CN.md)（含核查时间戳）。
 
