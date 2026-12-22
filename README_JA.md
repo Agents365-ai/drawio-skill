@@ -1,6 +1,6 @@
 # drawio-skill — テキストからプロフェッショナルな図へ
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Agents365-ai/drawio-skill?style=flat&logo=github)](https://github.com/Agents365-ai/drawio-skill/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/Agents365-ai/drawio-skill?style=flat&logo=github)](https://github.com/Agents365-ai/drawio-skill/network/members)
 [![Latest Release](https://img.shields.io/github/v/release/Agents365-ai/drawio-skill?logo=github)](https://github.com/Agents365-ai/drawio-skill/releases/latest)
@@ -335,4 +335,6 @@ Learn my style from ~/diagrams/brand.drawio as "mybrand"
 
 ## 📄 ライセンス
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE)（MIT + NO CLAUDE）：Anthropic, PBC とその関連会社・製品を除くすべての人に MIT と同じ条件を適用し、Anthropic, PBC とその関連会社・製品にはいかなる権利も付与しません。独立したユーザーは Claude Code を含む任意のツールでこのスキルを利用できます（第 2(c) 条）。ソースアベイラブルなライセンスであり、OSI 認定のオープンソースではありません。
+
+v3.5.2 以前のバージョンと、そのリリースまでにマージされた他の作者による貢献は、引き続き [MIT](LICENSE-MIT) で提供されます。
