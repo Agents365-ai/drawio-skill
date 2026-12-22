@@ -1,6 +1,6 @@
 # drawio-skill —— 从文字到专业图表
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Agents365-ai/drawio-skill?style=flat&logo=github)](https://github.com/Agents365-ai/drawio-skill/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/Agents365-ai/drawio-skill?style=flat&logo=github)](https://github.com/Agents365-ai/drawio-skill/network/members)
 [![Latest Release](https://img.shields.io/github/v/release/Agents365-ai/drawio-skill?logo=github)](https://github.com/Agents365-ai/drawio-skill/releases/latest)
@@ -361,4 +361,6 @@ Skill 会提取配色、形状、字体和连线风格，渲染预览图，**确
 
 ## 📄 许可证
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE)（MIT + NO CLAUDE）：对所有人沿用 MIT 条款，唯独 Anthropic, PBC 及其关联公司和产品不获任何权利。独立用户可以用任何工具运行本 skill，包括 Claude Code（第 2(c) 条）。这是源码可用（source-available）许可，不属于 OSI 认定的开源许可。
+
+v3.5.2 及之前的版本，以及截至该版本合并的其他作者的贡献，仍按 [MIT](LICENSE-MIT) 授权。

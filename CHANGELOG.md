@@ -5,6 +5,19 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 semantic-ish versioning (the `metadata.version` field in
 `skills/drawio-skill/SKILL.md`).
 
+## [Unreleased]
+
+### Changed
+
+- **License: MIT to MITNC-1.0** (MIT + NO CLAUDE, from
+  [the-shop/mitnc](https://github.com/the-shop/mitnc)): MIT terms for everyone
+  except Anthropic, PBC, its affiliates and its products, which get no rights.
+  It is source-available, not OSI open source. v3.5.2 and earlier, and the
+  contributions by other authors merged up to that release, stay under MIT;
+  the original notice is kept as `LICENSE-MIT` in the repository root and in
+  `skills/drawio-skill/`. `SKILL.md` and `.codex-plugin/plugin.json` now name
+  `LicenseRef-MITNC-1.0`.
+
 ## [3.5.2] - 2026-12-22
 
 ### Fixed

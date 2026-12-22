@@ -1,6 +1,6 @@
 # drawio-skill — From Text to Professional Diagrams
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Agents365-ai/drawio-skill?style=flat&logo=github)](https://github.com/Agents365-ai/drawio-skill/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/Agents365-ai/drawio-skill?style=flat&logo=github)](https://github.com/Agents365-ai/drawio-skill/network/members)
 [![Latest Release](https://img.shields.io/github/v/release/Agents365-ai/drawio-skill?logo=github)](https://github.com/Agents365-ai/drawio-skill/releases/latest)
@@ -364,4 +364,6 @@ If this project helps you, consider supporting the author:
 
 ## 📄 License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) (MIT + NO CLAUDE): MIT terms for everyone except Anthropic, PBC, its affiliates and its products, which get no rights. Independent users may run the skill with any tool, Claude Code included (section 2(c)). This is a source-available license, not OSI open source.
+
+v3.5.2 and earlier, and the contributions by other authors merged up to that release, remain under [MIT](LICENSE-MIT).
