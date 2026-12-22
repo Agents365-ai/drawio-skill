@@ -17,7 +17,7 @@
 | Auto-layout for large graphs | No — hand-places, overlaps | Yes — Graphviz placement, ortho routing, nested containers |
 | Structural validation | No | Yes — deterministic `.drawio` linter |
 | Official shape search | No — guesses, blank boxes | Yes — exact style for 10k+ AWS/Azure/GCP/UML shapes |
-| AI/LLM brand logos | No — none | Yes — 321 logos (OpenAI/Claude/Gemini/…) via aiicons.py |
+| AI/LLM brand logos | No — none | Yes — 311 brands (OpenAI/Claude/Gemini/…) via aiicons.py |
 | Animated connectors | No | Yes — `flowAnimation=1` for data-flow visualization |
 | ML model diagrams | No | Yes — tensor shape annotations, layer-type color coding |
 | Color palette | Random/inconsistent | 7-color semantic system (blue=services, green=DB, purple=auth...) |
@@ -33,7 +33,7 @@
 |---------|-----------|---------------|-------------------|--------------|
 | **Approach** | Pure SKILL.md | MCP servers / Claude Code plugin / Project | YAML DSL + CLI (MCP optional) | Claude Code plugin |
 | **Dependencies** | draw.io desktop only | draw.io desktop | draw.io desktop (MCP optional) | draw.io plugin + browser |
-| **Multi-agent** | ✅ 6 platforms | ⚠️ MCP hosts (Claude, Cursor, VS Code) | ✅ Claude / Gemini / Codex | ❌ Claude Code only |
+| **Multi-agent** | ✅ any Agent Skills host | ⚠️ MCP hosts (Claude, Cursor, VS Code) | ✅ Claude / Gemini / Codex | ❌ Claude Code only |
 | **Self-check** | ✅ 2-round vision-based (reads PNG) | ❌ | ✅ validation + strict mode | ❌ screenshot only |
 | **Iterative review** | ✅ 5-round loop | ❌ generate once | ✅ 3 workflows (create/edit/replicate) | ❌ |
 | **Layout guidance** | ✅ complexity-scaled + grid snap | ✅ basic spacing | ✅ design-system | ❌ |
@@ -42,7 +42,7 @@
 | **ML/DL diagrams** | ✅ tensor shapes, layer colors | ❌ | ❌ | ❌ |
 | **Color system** | ✅ 7-color semantic | ❌ | ✅ 6 themes | ❌ |
 | **Official shape search** | ✅ 10k+ shapes (local) | ✅ 10k+ shapes (MCP) | ❌ | ❌ |
-| **AI/LLM brand logos** | ✅ 321 (lobe-icons) | ❌ | ❌ | ❌ |
+| **AI/LLM brand logos** | ✅ 311 (lobe-icons) | ❌ | ❌ | ❌ |
 | **Container/group** | ✅ swimlane + group | ✅ detailed | ❌ | ❌ |
 | **Embed diagram** | ✅ `--embed-diagram` | ✅ | ❌ | ❌ |
 | **Edge routing** | ✅ corridors + waypoints | ✅ arrowhead rules + libavoid auto-routing | ❌ | ❌ |

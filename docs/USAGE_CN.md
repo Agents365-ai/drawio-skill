@@ -107,7 +107,7 @@ python3 scripts/shapesearch.py "aws lambda" --limit 5
 
 ## AI / LLM 品牌图标
 
-draw.io 没有任何现代 AI/LLM 品牌图标，所以画 LLM 应用架构时只能是一堆方框。`aiicons.py` 能把品牌名解析成 draw.io 图片样式，覆盖 [lobe-icons](https://github.com/lobehub/lobe-icons)（MIT）的 321 个图标（OpenAI、Claude、Gemini、Mistral、Llama、Ollama、LangChain……）：
+draw.io 没有任何现代 AI/LLM 品牌图标，所以画 LLM 应用架构时只能是一堆方框。`aiicons.py` 能把品牌名解析成 draw.io 图片样式，覆盖 [lobe-icons](https://github.com/lobehub/lobe-icons)（MIT）的 311 个品牌（OpenAI、Claude、Gemini、Mistral、Llama、Ollama、LangChain……）：
 
 ```bash
 python3 scripts/aiicons.py "claude" --json      # CDN 引用（默认）

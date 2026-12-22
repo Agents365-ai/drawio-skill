@@ -5,6 +5,18 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 semantic-ish versioning (the `metadata.version` field in
 `skills/drawio-skill/SKILL.md`).
 
+## [Unreleased]
+
+### Fixed
+
+- **README and docs figures**: the AI/LLM logo count is 311 brands
+  (`aiicons.py --list`), not 321; the comparison table lists 11 diagram
+  presets, not 7, and "any Agent Skills host" instead of "6 platforms"; the
+  Mermaid row says "+ 21 more" to add up to 28. The READMEs now mention the
+  71 Databricks product icons from `dbxicons.py`, the Japanese README gains the
+  Support section, and the GitHub Pages description no longer calls this a
+  Claude Code skill.
+
 ## [3.6.0] - 2026-12-22
 
 ### Changed

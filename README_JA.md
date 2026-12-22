@@ -31,7 +31,6 @@
 - **コードベースを可視化** — Python / JS-TS / Go / Rust のインポートグラフと Python のクラス階層を、Graphviz による配置、推移的縮約、ネストしたモジュールコンテナ付きで生成します
 - **IaC とライブインフラ** — Terraform、Kubernetes、docker-compose の設定を、AWS / Azure / GCP / K8s の公式アイコン付きの図にします。`terraform show -json`、`docker inspect`、`kubectl get -o json` から*実際にデプロイされているもの*のスナップショットも取得できます
 - **スキーマとパイプライン** — SQL DDL → ER 図、OpenAPI/Swagger → HTTP メソッドで色分けされた API 図、AsyncAPI → イベント駆動アーキテクチャ図、Protocol Buffers → メッセージ/サービス図、GraphQL SDL → エンティティタイプ図、GitHub Actions / GitLab CI → パイプライン DAG
-
 - **決定論的エンジン** — ライフラインとアクティベーションバーを計算したシーケンス図、クリックでドリルダウンできる複数ページの C4 モデル
 
 **時間が経っても正確に保つ**
@@ -46,7 +45,7 @@
 
 - **1 コマンドで再利用** — インタラクティブな HTML ビューア（パン/ズーム/検索）、PowerPoint デッキ、アニメーション付きデータフロー SVG、Mermaid または Markdown へのエクスポート、クリックで進むランブック、エグゼクティブサマリーへの圧縮
 - **スタイル変更と情報の付加** — スタイルプリセット（独自のものまたは組み込みの `dark`/`corporate`/…）、レイアウトはそのままの二言語ラベル版、データ駆動のヒートマップ、白地からメトロ風への路線図モード
-- **10,000 以上の公式シェイプ + 321 の AI/LLM ロゴ** — AWS / Cisco / K8s / UML のアイコンスタイルを推測せず正確に解決し、さらに draw.io 自体にないブランドロゴも利用できます
+- **10,000 以上の公式シェイプ + 311 の AI/LLM ロゴ + 71 の Databricks アイコン** — AWS / Cisco / K8s / UML のアイコンスタイルを推測せず正確に解決し、さらに draw.io 自体にないブランドロゴや製品ロゴも利用できます
 - **1 つの CLI と、オプションの MCP サーバー** — `diagramctl doctor/build/sync/views/query/test/review/whatif/story/publish/transform`。コアワークフローは標準ライブラリのみでオフライン動作します。MCP サーバーはこれらを Claude Desktop、Cursor、VS Code、Codex、およびあらゆる MCP ホストに公開します。Agent Skills 互換のどのエージェントにも移植可能で、デーモンは不要です
 
 ## 🗺️ 機能マップ
@@ -217,7 +216,7 @@ python3 scripts/drawiohtml.py architecture.drawio -o architecture.html
 | ネットワークトポロジー | LAN/WAN、サブネット、DMZ | `mxgraph.networks.*` のデバイスシェイプ、ゾーンコンテナ、リンクラベル。Cisco/ラックはシェイプ検索で対応 |
 | 部門横断スイムレーン | 誰が何をするかのプロセス、引き継ぎ | プール + 役割レーン、フローチャートの語彙、直交する引き継ぎエッジ |
 | データ | ER 図、データフロー図（DFD） | テーブルコンテナ、PK/FK 表記 |
-| Mermaid で記述 | マインドマップ、ガント、タイムライン、ジャーニー、円グラフ、サンキー、カンバン + 他 20 種類 | ネイティブ CLI による変換（≥ v30）— 構造のみで、レイアウトは不要 |
+| Mermaid で記述 | マインドマップ、ガント、タイムライン、ジャーニー、円グラフ、サンキー、カンバン + 他 21 種類 | ネイティブ CLI による変換（≥ v30）— 構造のみで、レイアウトは不要 |
 | その他 | 組織図、ワイヤーフレーム | — |
 
 ## 🔍 シェイプ検索
@@ -242,7 +241,9 @@ AWS / Azure / GCP / Cisco / Kubernetes / UML / BPMN / ER / 電気回路 / P&ID �
 
 ## 🤖 AI / LLM ブランドロゴ
 
-draw.io には最新の AI/LLM ロゴが**一切**含まれていないため、LLM アプリの図は汎用的なボックスとして描画されてしまいます。`aiicons.py` は、[lobe-icons](https://github.com/lobehub/lobe-icons)（MIT）の **321 のロゴ**（OpenAI、Claude、Gemini、Mistral、Llama、Cohere、DeepSeek、Qwen、Ollama、LangChain、HuggingFace…）に加え、RAG スタック向けに [simple-icons](https://simpleicons.org)（CC0）の **18 のデータストアブランド**（Redis、Postgres、MongoDB、Qdrant、Milvus、Supabase…）について、ブランド名を draw.io の画像スタイルに解決します。
+draw.io には最新の AI/LLM ロゴが**一切**含まれていないため、LLM アプリの図は汎用的なボックスとして描画されてしまいます。`aiicons.py` は、[lobe-icons](https://github.com/lobehub/lobe-icons)（MIT）の **311 のブランド**（OpenAI、Claude、Gemini、Mistral、Llama、Cohere、DeepSeek、Qwen、Ollama、LangChain、HuggingFace…）に加え、RAG スタック向けに [simple-icons](https://simpleicons.org)（CC0）の **18 のデータストアブランド**（Redis、Postgres、MongoDB、Qdrant、Milvus、Supabase…）について、ブランド名を draw.io の画像スタイルに解決します。
+
+Databricks のレイクハウスを描くなら、`dbxicons.py` が同じ方法で **71 の Databricks 製品アイコン**（Unity Catalog、Lakeflow Jobs、DLT、Databricks SQL、Mosaic AI…）を解決します。アイコンはコミュニティプロジェクト [databricks-architecture-icons](https://github.com/oieduardorabelo/databricks-architecture-icons) のものです。詳しくは [references/databricks.md](skills/drawio-skill/references/databricks.md) を参照してください。
 
 ```bash
 python3 scripts/aiicons.py "claude" --json      # CDN-referenced (default)
@@ -285,19 +286,19 @@ Learn my style from ~/diagrams/brand.drawio as "mybrand"
 | --- | --- | --- | --- | --- |
 | **アプローチ** | 純粋な SKILL.md + オプションの MCP サーバー | MCP サーバー / Claude Code プラグイン / Project | YAML DSL + CLI（MCP はオプション） | Claude Code プラグイン |
 | **依存関係** | draw.io デスクトップのみ | draw.io デスクトップ | draw.io デスクトップ（MCP はオプション） | draw.io プラグイン + ブラウザ |
-| **マルチエージェント** | ✅ 6 プラットフォーム | ⚠️ MCP ホスト（Claude、Cursor、VS Code） | ✅ Claude / Gemini / Codex | ❌ Claude Code のみ |
+| **マルチエージェント** | ✅ Agent Skills 対応の任意のホスト | ⚠️ MCP ホスト（Claude、Cursor、VS Code） | ✅ Claude / Gemini / Codex | ❌ Claude Code のみ |
 | **セルフチェック + 自動修正** | ✅ 2 ラウンド（PNG を読み取り） | ❌ | ✅ 検証 + strict モード | ❌ スクリーンショットのみ |
 | **反復レビュー** | ✅ 5 ラウンドのループ | ❌ 一度だけ生成 | ✅ 3 つのワークフロー | ❌ |
-| **図のプリセット** | ✅ 7 タイプ | ❌ | ✅ 論文モード分類器 | ❌ |
+| **図のプリセット** | ✅ 11 タイプ | ❌ | ✅ 論文モード分類器 | ❌ |
 | **Mermaid での記述** | ✅ 28 タイプ（CLI ≥ 30） | ✅ | ❌ | ❌ |
 | **ML/DL の図** | ✅ テンソル形状、レイヤーの色分け | ❌ | ❌ | ❌ |
 | **カラーシステム** | ✅ 7 色のセマンティックカラー | ❌ | ✅ 6 テーマ | ❌ |
 | **公式シェイプ検索** | ✅ 10k 以上のシェイプ（ローカル） | ✅ 10k 以上のシェイプ（MCP） | ❌ | ❌ |
-| **AI/LLM ブランドロゴ** | ✅ 321 + 18 データストア | ❌ | ❌ | ❌ |
+| **AI/LLM ブランドロゴ** | ✅ 311 + 18 データストア、71 Databricks | ❌ | ❌ | ❌ |
 | **ブラウザフォールバック** | ✅ diagrams.net URL（ビューア + 編集可能） | ✅ diagrams.net URL（プラグイン）+ インラインプレビュー | ✅ オプションの MCP 経由 | ✅ diagrams.net ビューア（メイン） |
 | **設定不要** | ✅ `skills/drawio-skill/` をコピー | ✅ | ✅ デスクトップのみのモード | ❌ プラグインのインストールが必要 |
 
-> **公式の jgraph プラグインを使っていますか？** [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp) は現在、公式の Claude Code プラグイン（`/plugin install drawio@drawio`）を提供しており、これも `.drawio` を生成してデスクトップ CLI 経由でエクスポートします。drawio-skill はこれを補完するものです — コード / IaC / SQL / OpenAPI / AsyncAPI / Protobuf のインポーター、AI ブランドロゴ、決定論的なシーケンス図と C4 のジェネレーター、セルフチェック + レビューループ、インタラクティブな HTML ビューアを、MCP サーバーなしの単一の SKILL.md で使いたいときにご利用ください。
+> **公式の jgraph プラグインを使っていますか？** [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp) は現在、公式の Claude Code プラグイン（`/plugin install drawio@drawio`）を提供しており、これも `.drawio` を生成してデスクトップ CLI 経由でエクスポートします。drawio-skill はこれを補完するものです — コード / IaC / SQL / OpenAPI / AsyncAPI / Protobuf のインポーター、AI ブランドロゴ、決定論的なシーケンス図と C4 のジェネレーター、セルフチェック + レビューループ、インタラクティブな HTML ビューアを、MCP サーバーを必須とせず単一の SKILL.md で使いたいときにご利用ください。
 
 完全な比較と主な利点のまとめは [docs/COMPARISON.md](docs/COMPARISON.md) にあります（監査日時付き）。
 
@@ -325,6 +326,35 @@ Learn my style from ~/diagrams/brand.drawio as "mybrand"
 | [mermaid-skill](https://github.com/Agents365-ai/mermaid-skill) | テキストベース、自動レイアウト | README への埋め込み、バージョン管理しやすい |
 | [plantuml-skill](https://github.com/Agents365-ai/plantuml-skill) | UML 特化 | CI パイプラインでのクラス図 / シーケンス図 |
 | [tldraw-skill](https://github.com/Agents365-ai/tldraw-skill) | ホワイトボードでの共同作業 | カジュアルなスケッチ、FigJam 風のボード |
+
+## 💖 サポート
+
+このプロジェクトが役に立ったら、作者の支援をご検討ください：
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/Agents365-ai/images_payment/main/qrcode/wechat-pay.png" width="180" alt="WeChat Pay">
+      <br>
+      <b>WeChat Pay</b>
+    </td>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/Agents365-ai/images_payment/main/qrcode/alipay.png" width="180" alt="Alipay">
+      <br>
+      <b>Alipay</b>
+    </td>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/Agents365-ai/images_payment/main/qrcode/buymeacoffee.png" width="180" alt="Buy Me a Coffee">
+      <br>
+      <b>Buy Me a Coffee</b>
+    </td>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/Agents365-ai/images_payment/main/awarding/award.gif" width="180" alt="Tip Author">
+      <br>
+      <b>作者に投げ銭</b>
+    </td>
+  </tr>
+</table>
 
 ## 👤 作者
 
