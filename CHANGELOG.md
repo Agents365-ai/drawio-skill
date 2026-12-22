@@ -5,6 +5,19 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 semantic-ish versioning (the `metadata.version` field in
 `skills/drawio-skill/SKILL.md`).
 
+## [Unreleased]
+
+### Fixed
+
+- **Python importers: virtualenvs and installed packages stay out of the graph**
+  (#178): `pyimports.py` and `pyclasses.py` walked into the project's `.venv`,
+  so pip, setuptools and every installed dependency became modules. Both now
+  skip hidden directories, virtualenvs and conda environments under any folder
+  name (found by `pyvenv.cfg` or `conda-meta/`), `site-packages`,
+  `dist-packages` and `node_modules`, as the JS, Go and Rust importers already
+  do. `.py` files under a hidden folder such as `.github/scripts/` are no longer
+  included. Thanks @shvuuuu.
+
 ## [3.5.1] - 2026-12-18
 
 ### Security
