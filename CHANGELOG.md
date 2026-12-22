@@ -7,6 +7,17 @@ semantic-ish versioning (the `metadata.version` field in
 
 ## [Unreleased]
 
+### Changed
+
+- **Shape index refreshed** to jgraph/drawio-mcp commit `8b465de`
+  (2026-12-12): 10,446 to 10,807 shapes, 1,652 corrected style strings (for
+  example the Azure MariaDB icon, whose style had a duplicated `image=` path).
+  This is the last upstream version under Apache-2.0: drawio-mcp moved to
+  AGPL v3 on 2026-12-21, so `data/SHAPE-INDEX-NOTICE.md` now pins the index
+  and says not to refresh it from later upstream commits.
+- **Mermaid authoring**: labels must not use Font Awesome prefixes
+  (`fa:fa-car`), which draw.io does not draw.
+
 ### Fixed
 
 - **README and docs figures**: the AI/LLM logo count is 311 brands
