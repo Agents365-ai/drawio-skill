@@ -27,6 +27,11 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
+
 # Sequential ramps as (low, mid, high) anchor colours; value is lerped across them.
 PALETTES = {
     "heat": ("#57bb8a", "#ffd666", "#e67c73"),   # green -> yellow -> red
@@ -191,7 +196,7 @@ def main():
     anchors = PALETTES[args.palette]
     lo, hi = min(metrics.values()), max(metrics.values())
 
-    tree = ET.parse(args.file)
+    tree = safe_xml.parse(args.file)
     matched, first_root = 0, None
     for diagram in tree.getroot().iter("diagram"):
         model = diagram.find("mxGraphModel")

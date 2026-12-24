@@ -5,6 +5,21 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 semantic-ish versioning (the `metadata.version` field in
 `skills/drawio-skill/SKILL.md`).
 
+## [Unreleased]
+
+### Security
+
+- **XML entity declarations are refused.** Every script that reads a `.drawio`
+  file now goes through `safe_xml.py`. On Python builds with an old Expat (for
+  example macOS's `/usr/bin/python3`), a file under 1 KB could use hundreds of
+  megabytes of memory or more through nested entities. draw.io does not write
+  entity declarations; a plain `DOCTYPE` is still accepted.
+
+### Fixed
+
+- **`goimports.py`** warns on stderr when it skips a Go file it cannot read,
+  instead of silently leaving out that file's imports.
+
 ## [3.6.1] - 2026-12-22
 
 ### Changed

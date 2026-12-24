@@ -110,7 +110,8 @@ def imports_of(files, modpath, pkgs):
         try:
             with open(path, encoding="utf-8", errors="ignore") as f:
                 src = strip_comments(f.read())
-        except OSError:
+        except OSError as exc:
+            sys.stderr.write(f"warning: skipped unreadable {path}: {exc}\n")
             continue
         specs = []
         for block in BLOCK.findall(src):

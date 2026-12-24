@@ -42,8 +42,14 @@ Usage: python3 validate.py <file.drawio> [--strict] [--json]
 """
 import argparse
 import json
+import os
 import sys
 import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
 
 RESERVED = {"0", "1"}
 
@@ -426,7 +432,7 @@ def main():
                          "useful for comparing layout variants of the same graph")
     args = ap.parse_args()
     try:
-        tree = ET.parse(args.file)
+        tree = safe_xml.parse(args.file)
     except (ET.ParseError, OSError) as exc:
         sys.exit(f"error: cannot parse {args.file}: {exc}")
     pages = tree.getroot().findall("diagram") or [tree.getroot()]

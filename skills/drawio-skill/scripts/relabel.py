@@ -23,6 +23,11 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
+
 
 def label_slots(tree):
     """Yield (element, attribute) for every label-bearing slot in the file."""
@@ -61,7 +66,7 @@ def main():
 
     if not os.path.isfile(args.file):
         sys.exit(f"error: {args.file} not found")
-    tree = ET.parse(args.file)
+    tree = safe_xml.parse(args.file)
 
     if args.extract:
         seen = {}

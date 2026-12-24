@@ -27,13 +27,14 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
     sys.path.insert(0, HERE)
+import safe_xml
 from drawio_cli import resolve_drawio
 
 
 def page_names(path):
     """Names of the <diagram> pages, in order (None where unnamed)."""
     try:
-        root = ET.parse(path).getroot()
+        root = safe_xml.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
         sys.exit(f"error: cannot parse {path}: {exc}")
     diagrams = root.findall("diagram")

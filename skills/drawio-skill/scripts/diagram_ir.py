@@ -18,11 +18,17 @@ import json
 import math
 import os
 import re
+import sys
 import urllib.parse
 import xml.etree.ElementTree as ET
 import zlib
 from collections import defaultdict, deque
 from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
 
 SCHEMA = "drawio-skill/diagram-ir/v1"
 DEFAULT_NODE_STYLE = (
@@ -237,7 +243,7 @@ def decode_page(page):
     try:
         raw = base64.b64decode(payload)
         xml = urllib.parse.unquote(zlib.decompress(raw, -15).decode("utf-8"))
-        return ET.fromstring(xml)
+        return safe_xml.fromstring(xml)
     except (ValueError, zlib.error, UnicodeDecodeError, ET.ParseError):
         return None
 
@@ -268,7 +274,7 @@ def _json_attr(holder, name):
 
 def drawio_to_ir(path):
     try:
-        tree = ET.parse(path)
+        tree = safe_xml.parse(path)
     except (OSError, ET.ParseError) as exc:
         raise ValueError(f"cannot parse {path}: {exc}") from exc
     pages = tree.getroot().findall("diagram") or [tree.getroot()]
@@ -528,14 +534,14 @@ def write_drawio(ir, path, views=None, direction="TB"):
             )
         except SystemExit:
             page_xml = _grid_page(graph, pid, name)
-        page = ET.fromstring(page_xml)
+        page = safe_xml.fromstring(page_xml)
         _annotate_page(page, ir, prefix=prefix, selected=view.get("nodes"))
         pages.append(ET.tostring(page, encoding="unicode"))
     root = ET.Element(
         "mxfile", {"host": "drawio-skill", "agent": "diagram-ir", "version": "3.0.0"}
     )
     for page_xml in pages:
-        root.append(ET.fromstring(page_xml))
+        root.append(safe_xml.fromstring(page_xml))
     ET.indent(root, space="  ")
     ET.ElementTree(root).write(path, encoding="unicode", xml_declaration=False)
     # pi-lens-ignore: ast-grep:unchecked-throwing-call-python
@@ -1137,7 +1143,7 @@ def nodes_by_id(ir):
 def reconcile(existing_path, incoming_ir, output_path, prune=False):
     """Patch the first uncompressed page, preserving matching geometry/style."""
     incoming_ir = normalize_ir(incoming_ir)
-    tree = ET.parse(existing_path)
+    tree = safe_xml.parse(existing_path)
     page = (tree.getroot().findall("diagram") or [tree.getroot()])[0]
     model = page.find("mxGraphModel")
     root = model.find("root") if model is not None else None
