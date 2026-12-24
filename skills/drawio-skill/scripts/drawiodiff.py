@@ -46,8 +46,14 @@ Usage: python3 drawiodiff.py <old.drawio> <new.drawio> [-o diff.json]
 
 import argparse
 import json
+import os
 import sys
 import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
 
 STYLE = {
     "added": "rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;",
@@ -70,7 +76,7 @@ def parse(path):
     {(source_id, target_id)}. Cells are flattened across pages; UserObject/object
     wrappers are unwrapped (id on the wrapper, cell inside)."""
     try:
-        tree = ET.parse(path)
+        tree = safe_xml.parse(path)
     except (ET.ParseError, OSError) as exc:
         sys.exit(f"error: cannot parse {path}: {exc}")
     pages = tree.getroot().findall("diagram") or [tree.getroot()]

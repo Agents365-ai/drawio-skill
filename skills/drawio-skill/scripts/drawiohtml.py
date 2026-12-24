@@ -33,6 +33,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
     sys.path.insert(0, HERE)
+import safe_xml
 from drawio_cli import resolve_drawio
 
 PAGE_LINK = "data:page/id,"
@@ -41,7 +42,7 @@ PAGE_LINK = "data:page/id,"
 def pages_of(path):
     """[(id, name)] of the <diagram> pages, in order."""
     try:
-        root = ET.parse(path).getroot()
+        root = safe_xml.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
         sys.exit(f"error: cannot parse {path}: {exc}")
     return [(d.get("id") or f"p{i}", d.get("name") or f"Page {i + 1}")
@@ -210,7 +211,7 @@ def main():
     if not drawio:
         sys.exit("error: draw.io CLI not found on PATH (is the draw.io CLI installed?)")
 
-    tree = ET.parse(args.file)
+    tree = safe_xml.parse(args.file)
     relinked = rewrite_page_links(tree)
 
     svgs, kept = [], []

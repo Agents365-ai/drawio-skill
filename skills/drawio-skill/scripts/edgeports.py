@@ -39,6 +39,11 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
+
 _spec = importlib.util.spec_from_file_location(
     "validate", os.path.join(os.path.dirname(os.path.abspath(__file__)), "validate.py"))
 validate = importlib.util.module_from_spec(_spec)
@@ -139,7 +144,7 @@ def main():
     args = ap.parse_args()
 
     try:
-        tree = ET.parse(args.file)
+        tree = safe_xml.parse(args.file)
     except ET.ParseError as exc:
         sys.exit(f"error: {args.file} is not parseable XML ({exc}). "
                  "Compressed .drawio files must be saved uncompressed first.")
@@ -182,7 +187,7 @@ def demo():
       <mxCell id="e4" edge="1" parent="1" source="hub" target="a"
               style="rounded=1;exitX=1;exitY=0.9;"/>
     </root></mxGraphModel></diagram></mxfile>"""
-    root = ET.fromstring(xml)
+    root = safe_xml.fromstring(xml)
     cells = list(root.iter("mxCell"))
     by_id = {c.get("id"): c for c in cells if c.get("id")}
 

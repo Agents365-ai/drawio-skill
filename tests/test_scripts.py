@@ -1010,6 +1010,19 @@ class TestImportersCli(unittest.TestCase):
                 ],
             )
 
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_goimports_warns_on_unreadable_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "go.mod"), "w", encoding="utf-8") as f:
+                f.write("module example.com/m\n")
+            with open(os.path.join(d, "main.go"), "w", encoding="utf-8") as f:
+                f.write("package main\n")
+            os.symlink(os.path.join(d, "missing"), os.path.join(d, "gone.go"))
+            r = run("goimports.py", d, "--no-reduce")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("warning: skipped unreadable", r.stderr)
+        self.assertIn("gone.go", r.stderr)
+
     def test_goimports_strip_comments(self):
         strip = load("goimports").strip_comments
         cases = [

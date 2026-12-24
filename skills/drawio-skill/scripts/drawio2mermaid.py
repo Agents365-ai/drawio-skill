@@ -19,9 +19,15 @@ Usage: python3 drawio2mermaid.py <file.drawio> [-o out] [--direction TD|LR] [--f
 """
 import argparse
 import html
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
 
 
 def clean(text):
@@ -127,7 +133,7 @@ def main():
     ap.add_argument("--fenced", action="store_true", help="wrap each graph in a ```mermaid fence")
     args = ap.parse_args()
     try:
-        root = ET.parse(args.file).getroot()
+        root = safe_xml.parse(args.file).getroot()
     except (ET.ParseError, OSError) as exc:
         sys.exit(f"error: cannot parse {args.file}: {exc}")
     pages = root.findall("diagram") or [root]

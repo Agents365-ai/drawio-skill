@@ -30,6 +30,11 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:  # loaded by file path (tests): keep the sibling import working
+    sys.path.insert(0, HERE)
+import safe_xml
+
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Canonical hue (degrees) of each palette slot in the built-in conventions.
 SLOT_HUES = {"primary": 210, "success": 120, "warning": 50, "accent": 30,
@@ -104,7 +109,7 @@ def main():
     if extras.get("globalStrokeWidth") not in (None, 1):
         vertex_extra["strokeWidth"] = "%g" % extras["globalStrokeWidth"]
 
-    tree = ET.parse(args.file)
+    tree = safe_xml.parse(args.file)
     slot_map, n_vert, n_edge = {}, 0, 0
     for diagram in tree.getroot().iter("diagram"):
         model = diagram.find("mxGraphModel")
