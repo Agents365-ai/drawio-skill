@@ -20,12 +20,18 @@ on:
 
 jobs:
   unittest:
-    runs-on: ubuntu-latest
+    name: unittest (${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # 3.9 is what macOS ships as /usr/bin/python3.
-        python-version: ["3.9", "3.11"]
+        include:
+          # 3.9 is what macOS ships as /usr/bin/python3. setup-python has no
+          # 3.9 build for Ubuntu 26.04 and later, so this job stays on 24.04.
+          - python-version: "3.9"
+            os: ubuntu-24.04
+          - python-version: "3.11"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
