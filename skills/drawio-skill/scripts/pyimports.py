@@ -89,7 +89,7 @@ def edges_of(name, path, modules):
         # `# coding:` line is honoured, and an undecodable file is a SyntaxError.
         with open(path, "rb") as f:
             tree = ast.parse(f.read(), filename=path)
-    except SyntaxError:
+    except (SyntaxError, ValueError):  # ValueError: null bytes, on older Pythons such as 3.9
         return found
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):  # import a.b.c

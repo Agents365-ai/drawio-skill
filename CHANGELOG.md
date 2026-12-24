@@ -19,6 +19,9 @@ semantic-ish versioning (the `metadata.version` field in
 
 - **`goimports.py`** warns on stderr when it skips a Go file it cannot read,
   instead of silently leaving out that file's imports.
+- **`pyimports.py` and `pyclasses.py`** no longer crash on Python 3.9 when a
+  source file contains null bytes; the file is skipped, as on newer versions.
+  CI now runs the tests on Python 3.9 as well as 3.11.
 
 ## [3.6.1] - 2026-12-22
 

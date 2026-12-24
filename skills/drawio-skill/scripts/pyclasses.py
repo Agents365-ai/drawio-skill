@@ -73,7 +73,7 @@ def classes_in(module, path):
         # Bytes, so ast decodes the file the way Python does (BOM, `# coding:`).
         with open(path, "rb") as f:
             tree = ast.parse(f.read(), filename=path)
-    except SyntaxError:
+    except (SyntaxError, ValueError):  # ValueError: null bytes, on older Pythons such as 3.9
         return []
     out = []
     for node in tree.body:

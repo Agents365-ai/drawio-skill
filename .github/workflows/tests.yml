@@ -20,12 +20,23 @@ on:
 
 jobs:
   unittest:
-    runs-on: ubuntu-latest
+    name: unittest (${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 3.9 is what macOS ships as /usr/bin/python3. setup-python has no
+          # 3.9 build for Ubuntu 26.04 and later, so this job stays on 24.04.
+          - python-version: "3.9"
+            os: ubuntu-24.04
+          - python-version: "3.11"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
       - name: Install Graphviz (for importer transitive reduction)
         run: sudo apt-get update && sudo apt-get install -y graphviz
       - name: Run tests
