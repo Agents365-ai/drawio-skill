@@ -2771,6 +2771,67 @@ class TestCiImports(unittest.TestCase):
             self.assertIn(("ci//test", "ci//deploy"), edges)
             self.assertNotIn(("ci//trigger", "ci//deploy"), edges)  # has needs
 
+    def _matrix_label(self, matrix):
+        """The matrix line of a job whose `strategy:` holds this YAML, or None."""
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "ci.yml")
+            self._write(p, "on: push\njobs:\n  t:\n    runs-on: x\n    strategy: " + matrix + "\n")
+            r = run("ciimports.py", p)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            nodes = {n["id"]: n for n in json.loads(r.stdout)["nodes"]}
+            return next((line for line in nodes["ci//t"]["label"].split("\n")
+                         if line.startswith("matrix")), None)
+
+    def test_matrix_size_follows_include_and_exclude(self):
+        self._need_yaml()
+        axes = "os: [linux, mac, win], node: [18, 20]"
+        cases = [
+            # include joins the combinations it does not contradict, else adds one
+            (axes + ", include: [{os: win, node: 20, npm: 6}]", 6),
+            (axes + ", include: [{coverage: true}]", 6),
+            (axes + ", include: [{os: bsd, node: 20}]", 7),
+            (axes + ", include: [{os: bsd}, {os: bsd}]", 8),
+            ("include: [{py: '3.9'}, {py: '3.11'}]", 2),
+            # exclude drops every combination it partly matches
+            (axes + ", exclude: [{node: 18}]", 3),
+            (axes + ", exclude: [{os: mac, node: 18}, {os: mac}]", 4),
+            (axes + ", exclude: [{os: bsd}]", 6),
+            # include runs after exclude, so it can add a combination back
+            (axes + ", exclude: [{os: win}], include: [{os: win, node: 20}]", 5),
+            # values compare the way `==` does in GitHub expressions
+            (axes + ", exclude: [{os: Linux, node: '18'}]", 5),
+            ("v: [{node: 18, npm: 9}, {node: 20, npm: 9}], exclude: [{v: {node: 18}}], "
+             "include: [{v: {npm: 9}, x: 1}, {v: {npm: 8}}]", 2),
+        ]
+        for matrix, jobs in cases:
+            with self.subTest(matrix=matrix):
+                self.assertEqual(self._matrix_label("{matrix: {" + matrix + "}}"),
+                                 f"matrix \u00d7{jobs}")
+        self.assertIsNone(self._matrix_label("{matrix: {include: [{py: '3.9'}]}}"))
+
+    def test_matrix_size_unknown_when_an_expression_decides(self):
+        self._need_yaml()
+        expr = "'${{ fromJSON(inputs.x) }}'"
+        for strategy in (
+            expr,
+            "{matrix: " + expr + "}",
+            "{matrix: {os: " + expr + ", node: [18, 20]}}",
+            "{matrix: {os: [a, b], include: " + expr + "}}",
+            "{matrix: {os: [a, b], exclude: " + expr + "}}",
+            "{matrix: {os: [a, b], include: [" + expr + "]}}",
+            "{matrix: {os: [a, b], exclude: [{os: " + expr + "}]}}",
+            "{matrix: {os: [a, " + expr + "], include: [{os: b}]}}",
+        ):
+            with self.subTest(strategy=strategy):
+                self.assertEqual(self._matrix_label(strategy), "matrix (dynamic)")
+        # Still countable: nothing here depends on what the expression holds.
+        for matrix in ("os: [a, " + expr + "]",
+                       "os: [a, b], include: [{os: a, tag: " + expr + "}]",
+                       "os: [a, " + expr + "], include: [{os: " + expr + ", tag: 1}]"):
+            with self.subTest(matrix=matrix):
+                self.assertEqual(self._matrix_label("{matrix: {" + matrix + "}}"),
+                                 "matrix \u00d72")
+
     def test_gitlab_stage_dag(self):
         self._need_yaml()
         with tempfile.TemporaryDirectory() as d:
