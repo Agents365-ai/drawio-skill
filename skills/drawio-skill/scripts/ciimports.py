@@ -21,6 +21,7 @@ Usage: python3 ciimports.py <repo-root | workflow.yml ...> [-o graph.json]
        [--direction TB|LR]
 """
 import argparse
+import itertools
 import json
 import os
 import sys
@@ -48,15 +49,70 @@ def find_workflows(path):
     return files
 
 
+def _as_number(value):
+    try:
+        return float(value or 0)                # null, false and "" count as 0
+    except (TypeError, ValueError):
+        return float("nan")
+
+
+def _matches(value, want):
+    """Does a matrix value fit an include/exclude filter? None: an expression decides.
+
+    Mappings and lists are compared by the parts the filter names; single values
+    like `==` in GitHub expressions (letter case ignored, "18" equal to 18).
+    """
+    if value == want:
+        return True
+    if any(isinstance(v, str) and "${{" in v for v in (value, want)):
+        return None
+    if isinstance(want, (dict, list)):
+        parts = want.items() if isinstance(want, dict) else enumerate(want)
+        have = dict(enumerate(value)) if isinstance(value, list) else value
+        have = have if isinstance(have, dict) else {}
+        found = [_matches(have.get(k), v) for k, v in parts]
+        return False if False in found else None if None in found else True
+    if isinstance(value, str) and isinstance(want, str):
+        return value.lower() == want.lower()
+    return _as_number(value) == _as_number(want)
+
+
 def matrix_size(strategy):
-    n = 1
+    """Number of jobs a matrix makes, by GitHub's rules; 0 when an expression decides it.
+
+    An `exclude` entry drops every combination it partly matches. An `include`
+    entry then joins the combinations left whose axis values it does not
+    change, and is a job of its own only when there are none.
+    """
+    if isinstance(strategy, str):
+        return 0
     matrix = (strategy or {}).get("matrix") or {}
     if not isinstance(matrix, dict):
         return 0                                # dynamic (fromJSON) — unknown
-    for key, vals in matrix.items():
-        if key not in ("include", "exclude") and isinstance(vals, list):
-            n *= len(vals)
-    n += len(matrix.get("include") or []) - len(matrix.get("exclude") or [])
+    axes = {k: v for k, v in matrix.items() if k not in ("include", "exclude")}
+    include, exclude = matrix.get("include") or [], matrix.get("exclude") or []
+    if not all(isinstance(v, list) for v in (include, exclude, *axes.values())):
+        return 0
+    if not all(isinstance(entry, dict) for entry in include + exclude):
+        return 0
+    combos = []
+    for values in itertools.product(*axes.values()) if axes else ():
+        combo = dict(zip(axes, values))
+        hits = [_matches(combo, entry) for entry in exclude]
+        if True in hits:
+            continue
+        if None in hits:
+            return 0
+        combos.append(combo)
+    n = len(combos)
+    for entry in include:
+        known = {k: v for k, v in entry.items() if k in axes}
+        hits = [_matches(combo, known) for combo in combos]
+        if True in hits:
+            continue
+        if None in hits:
+            return 0
+        n += 1
     return max(n, 1)
 
 
