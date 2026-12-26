@@ -5,6 +5,16 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 semantic-ish versioning (the `metadata.version` field in
 `skills/drawio-skill/SKILL.md`).
 
+## [Unreleased]
+
+### Fixed
+
+- **`ciimports.py`** counts GitHub Actions matrix jobs by GitHub's own
+  `include` and `exclude` rules, so the `matrix ×N` label matches the number of
+  jobs that run. When an expression decides the count, the label is
+  `matrix (dynamic)`; a `strategy` that is itself an expression no longer
+  crashes the script (#189).
+
 ## [3.6.2] - 2026-12-24
 
 ### Security
