@@ -14,6 +14,8 @@ semantic-ish versioning (the `metadata.version` field in
   jobs that run. When an expression decides the count, the label is
   `matrix (dynamic)`; a `strategy` that is itself an expression no longer
   crashes the script (#189).
+- **`sqlerd.py`** marks the columns of a named primary key
+  (`CONSTRAINT pk_orders PRIMARY KEY (id)`) with `PK`. Such a key was skipped.
 
 ## [3.6.2] - 2026-12-24
 

@@ -2163,6 +2163,26 @@ class TestImportersCli(unittest.TestCase):
         self.assertEqual(orders["pks"], {"order id"})
         self.assertEqual(orders["fks"], [("product id", "products")])
 
+    def test_sqlerd_named_primary_key(self):
+        parse = load("sqlerd").parse_tables
+        for name in ("pk_lines", '"pk lines"', "`pk lines`", "[pk lines]", ""):
+            with self.subTest(name=name):
+                sql = ("CREATE TABLE lines (order_id INT, line_no INT, note TEXT,\n"
+                       f"  constraint {name} PRIMARY KEY (order_id, line_no));")
+                lines = parse(sql)["lines"]
+                self.assertEqual(lines["pks"], {"order_id", "line_no"})
+                self.assertEqual([c for c, _ in lines["columns"]],
+                                 ["order_id", "line_no", "note"])
+
+    def test_sqlerd_other_named_constraints_are_not_primary_keys(self):
+        t = load("sqlerd").parse_tables(
+            "CREATE TABLE t (id INT, code INT, ref INT,\n"
+            "  CONSTRAINT primary_code UNIQUE (code),\n"
+            "  CONSTRAINT ck CHECK (code > 0),\n"
+            "  CONSTRAINT fk FOREIGN KEY (ref) REFERENCES other (id));")["t"]
+        self.assertEqual(t["pks"], set())
+        self.assertEqual(t["fks"], [("ref", "other")])
+
     def test_sqlerd_quoted_column_name_is_not_a_keyword(self):
         sql = """
         CREATE TABLE notes (
