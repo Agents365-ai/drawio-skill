@@ -2174,6 +2174,22 @@ class TestImportersCli(unittest.TestCase):
                 self.assertEqual([c for c, _ in lines["columns"]],
                                  ["order_id", "line_no", "note"])
 
+    def test_sqlerd_primary_key_options(self):
+        parse = load("sqlerd").parse_tables
+        for key in ("PRIMARY KEY CLUSTERED (order_id, line_no)",
+                    "PRIMARY KEY NONCLUSTERED (order_id, line_no)",
+                    "CONSTRAINT [PK_lines] PRIMARY KEY CLUSTERED\n"
+                    "  ([order_id] ASC, [line_no] DESC)\n"
+                    "  WITH (PAD_INDEX = OFF, FILLFACTOR = 80) ON [PRIMARY]",
+                    "PRIMARY KEY USING BTREE (order_id, line_no)",
+                    "PRIMARY KEY (`order_id`(10), line_no) USING BTREE"):
+            with self.subTest(key=key):
+                lines = parse("CREATE TABLE lines (order_id INT, line_no INT, note TEXT,\n"
+                              f"  {key});")["lines"]
+                self.assertEqual(lines["pks"], {"order_id", "line_no"})
+                self.assertEqual([c for c, _ in lines["columns"]],
+                                 ["order_id", "line_no", "note"])
+
     def test_sqlerd_other_named_constraints_are_not_primary_keys(self):
         t = load("sqlerd").parse_tables(
             "CREATE TABLE t (id INT, code INT, ref INT,\n"
