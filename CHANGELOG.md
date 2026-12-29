@@ -17,6 +17,10 @@ semantic-ish versioning (the `metadata.version` field in
 - **`sqlerd.py`** marks the columns of a named primary key
   (`CONSTRAINT pk_orders PRIMARY KEY (id)`) with `PK`. Such a key was
   skipped (#191).
+- **`sqlerd.py`** reads a primary key with options before its column list
+  (`PRIMARY KEY CLUSTERED (id)`, `PRIMARY KEY USING BTREE (id)`), a sort order
+  (`[id] ASC`) or a prefix length (`name(10)`). The key columns lost their `PK`
+  marker, and an unnamed key with options added a false `primary` column.
 
 ## [3.6.2] - 2026-12-24
 
