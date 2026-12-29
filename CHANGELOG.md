@@ -15,7 +15,8 @@ semantic-ish versioning (the `metadata.version` field in
   `matrix (dynamic)`; a `strategy` that is itself an expression no longer
   crashes the script (#189).
 - **`sqlerd.py`** marks the columns of a named primary key
-  (`CONSTRAINT pk_orders PRIMARY KEY (id)`) with `PK`. Such a key was skipped.
+  (`CONSTRAINT pk_orders PRIMARY KEY (id)`) with `PK`. Such a key was
+  skipped (#191).
 
 ## [3.6.2] - 2026-12-24
 
