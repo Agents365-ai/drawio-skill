@@ -15,12 +15,13 @@ Nodes are the ``resource`` and ``module`` blocks declared in the scanned files;
 data sources, variables, locals and providers are ignored. A reference is any
 ``type.name`` / ``module.name`` token in a resource body that matches a
 declared node — attribute chains (``aws_s3_bucket.logs.arn``), ``"${...}"``
-interpolations and ``depends_on`` entries all count. Each folder is a separate
-Terraform module: a reference prefers the block in its own folder, and a name
-declared in several folders gives one node per folder, with the folder in its
-id and label (``modules/api/aws_iam_role.this``). Transitive reduction
-(Graphviz ``tred``) keeps big graphs readable; ``--no-reduce`` keeps every
-edge. Heredoc bodies with unbalanced braces are the one known parse limit.
+interpolations and ``depends_on`` entries all count; in a heredoc only its
+``${...}`` and ``%{...}`` parts do. Each folder is a separate Terraform
+module: a reference prefers the block in its own folder, and a name declared
+in several folders gives one node per folder, with the folder in its id and
+label (``modules/api/aws_iam_role.this``). Transitive reduction (Graphviz
+``tred``) keeps big graphs readable; ``--no-reduce`` keeps every edge. Quoted
+strings with unbalanced braces are the one known parse limit.
 
 Usage: python3 tfimports.py <dir-or-file.tf> [-o graph.json]
        [--direction TB|LR] [--group] [--no-reduce] [--no-icons]
@@ -98,10 +99,23 @@ QUERY_OVERRIDES = {
 
 _BLOCK = re.compile(r'^[ \t]*(resource|module)[ \t]+"([\w.-]+)"(?:[ \t]+"([\w.-]+)")?[ \t]*\{', re.M)
 _REF = re.compile(r"\b([a-z][a-z0-9_]*\.[A-Za-z_][A-Za-z0-9_-]*)")
+_HEREDOC = re.compile(r"<<-?([^\W\d][\w-]*)[ \t\r]*\n")
+_LONE_WORD = re.compile(r"^[ \t]*([^\W\d][\w-]*)[ \t\r]*$", re.M)
 
 
-def strip_comments(text):
-    """Drop ``#``, ``//`` and ``/* */`` comments, keeping quoted strings whole.
+def _warn_heredoc(path, text, heredoc, second=None):
+    """Warn about a heredoc without an end marker, or with a ``second`` one inside."""
+    marker, start = heredoc
+    problem = "is not closed"
+    if second is not None:
+        line = text.count("\n", 0, second) + 1
+        problem = f"has another <<{marker} inside, on line {line}; is its end marker missing?"
+    line = text.count("\n", 0, start) + 1
+    sys.stderr.write(f"warning: {path}: heredoc <<{marker} on line {line} {problem}\n")
+
+
+def strip_comments(text, path="input"):
+    """Drop comments and the text of heredocs, keeping quoted strings whole.
 
     ``"https://${aws_lb.main.dns_name}"``, ``"${aws_s3_bucket.b.arn}/*"`` and
     ``"web#1"`` hold comment markers that are not comments; a plain regex cut
@@ -109,11 +123,40 @@ def strip_comments(text):
     A ``${...}`` / ``%{...}`` inside a string may hold strings of its own. A
     string still open at the end of a line is closed there (HCL strings do
     not span lines), so one stray quote cannot hide the rest of the file.
+
+    Heredoc text is often a script or a config file with its own ``/*``, ``#``,
+    quotes and braces, so only its ``${...}`` / ``%{...}`` parts and its line
+    breaks are kept. A heredoc without an end marker is read as code. That, and
+    one that runs into the next ``<<`` with its marker, gives a warning that
+    names ``path``.
     """
     out, i, n = [], 0, len(text)
-    stack = []  # "s": inside a quoted string, "t": inside a string's ${...}
+    # "s": inside a quoted string, "t": inside a ${...},
+    # (marker, start): inside the heredoc that starts at that index
+    stack = []
+    last_seen = {m.group(1): m.start() for m in _LONE_WORD.finditer(text)}
     while i < n:
         c = text[i]
+        if stack and isinstance(stack[-1], tuple):
+            if text.startswith(("$${", "%%{"), i):
+                i += 3                            # a literal ${ / %{
+            elif text.startswith(("${", "%{"), i):
+                stack.append("t")
+                out.append(text[i:i + 2])
+                i += 2
+            else:
+                m = _HEREDOC.match(text, i) if c == "<" else None
+                if m and m.group(1) == stack[-1][0]:
+                    _warn_heredoc(path, text, stack[-1], i)
+                i += 1
+                if c == "\n":
+                    out.append(c)
+                    end = text.find("\n", i)
+                    end = n if end < 0 else end
+                    if text[i:end].strip() == stack[-1][0]:
+                        stack.pop()
+                        i = end
+            continue
         if stack and stack[-1] == "s":
             if c == "\\":
                 step = 2                          # escaped character
@@ -126,7 +169,9 @@ def strip_comments(text):
                 if c == '"':
                     stack.pop()
                 elif c == "\n":
-                    stack.clear()
+                    while stack and not isinstance(stack[-1], tuple):
+                        stack.pop()
+                    continue
                 step = 1
             out.append(text[i:i + step])
             i += step
@@ -137,22 +182,34 @@ def strip_comments(text):
             stack.append("t")
         elif stack and c == "}":
             stack.pop()
-        elif not stack and (c == "#" or text.startswith("//", i)):
+        elif c == "#" or text.startswith("//", i):
             end = text.find("\n", i)
             i = n if end < 0 else end
             continue
-        elif not stack and text.startswith("/*", i):
+        elif text.startswith("/*", i):
             end = text.find("*/", i + 2)
             i = n if end < 0 else end + 2
             continue
+        elif text.startswith("<<", i):
+            m = _HEREDOC.match(text, i)
+            if m:
+                heredoc = (m.group(1), i)
+                if last_seen.get(m.group(1), -1) > i:
+                    stack.append(heredoc)
+                    i = m.end() - 1               # the line break before its text
+                    continue
+                _warn_heredoc(path, text, heredoc)
         out.append(c)
         i += 1
+    for heredoc in stack:
+        if isinstance(heredoc, tuple):
+            _warn_heredoc(path, text, heredoc)
     return "".join(out)
 
 
-def parse_blocks(text):
+def parse_blocks(text, path="input"):
     """Yield (kind, label1, label2, body) for resource/module blocks."""
-    text = strip_comments(text)
+    text = strip_comments(text, path)
     for m in _BLOCK.finditer(text):
         depth, i = 1, m.end()
         while i < len(text) and depth:
@@ -261,7 +318,7 @@ def main():
     for path in files:
         folder = os.path.dirname(os.path.relpath(path, args.path)).replace(os.sep, "/")
         with open(path, encoding="utf-8") as f:
-            blocks.extend((folder, *block) for block in parse_blocks(f.read()))
+            blocks.extend((folder, *block) for block in parse_blocks(f.read(), path))
     if not blocks:
         sys.exit(f"error: no resource/module blocks found under {args.path}")
 
