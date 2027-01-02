@@ -1124,6 +1124,59 @@ class TestImportersCli(unittest.TestCase):
                 ],
             )
 
+    def test_tfimports_heredoc_text_is_not_code(self):
+        # "/*" in the script below opened a comment that ran to the end of the
+        # file, and "//" cut the reference to the load balancer off its line.
+        nodes, edges = self._tf_graph(
+            {
+                "main.tf": 'resource "aws_lb" "main" {}\n'
+                'resource "aws_sqs_queue" "jobs" {}\n'
+                'resource "aws_instance" "web" {\n'
+                "  user_data = <<-EOF\n"
+                "    cp /opt/app/* /srv/www\n"
+                "    curl http://${aws_lb.main.dns_name}/health\n"
+                "    echo 'location / {' > /etc/nginx/site.conf\n"
+                "    # aws_sqs_queue.jobs is only mentioned here\n"
+                "    cat > main.tf <<TF\n"
+                'resource "aws_eip" "written_by_the_script" {\n'
+                "    TF\n"
+                "  EOF\n"
+                "}\n"
+                'resource "aws_eip" "web" {\n'
+                "  instance = aws_instance.web.id\n"
+                "}\n"
+            }
+        )
+        self.assertEqual(
+            set(nodes), {"aws_lb.main", "aws_sqs_queue.jobs", "aws_instance.web", "aws_eip.web"}
+        )
+        self.assertEqual(
+            edges, {("aws_instance.web", "aws_lb.main"), ("aws_eip.web", "aws_instance.web")}
+        )
+
+    def test_tfimports_unclosed_heredoc_warns(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._write(
+                os.path.join(d, "main.tf"),
+                'resource "aws_instance" "web" {\n  user_data = <<EOF\n    echo hi\n}\n'
+                'resource "aws_eip" "web" { instance = aws_instance.web.id }\n',
+            )
+            r = run("tfimports.py", d, "--no-icons", "--no-reduce")
+        self.assertIn("main.tf: heredoc <<EOF on line 2 is not closed", r.stderr)
+        self.assertEqual(len(json.loads(r.stdout)["nodes"]), 2)
+
+    def test_tfimports_heredoc_running_into_the_next_one_warns(self):
+        # The first heredoc ends at the second one's marker, so the block
+        # between them is gone: that must not happen silently.
+        block = 'resource "aws_instance" "%s" {\n  user_data = <<EOF\n    echo hi\n%s}\n'
+        with tempfile.TemporaryDirectory() as d:
+            self._write(
+                os.path.join(d, "main.tf"),
+                block % ("a", "") + 'resource "aws_eip" "lost" {}\n' + block % ("b", "  EOF\n"),
+            )
+            r = run("tfimports.py", d, "--no-icons", "--no-reduce")
+        self.assertIn("main.tf: heredoc <<EOF on line 2 has another <<EOF inside, on line 7", r.stderr)
+
     def _tf_graph(self, files, *flags):
         """({node id: label}, {(source, target)}) for {relative path: HCL text}."""
         with tempfile.TemporaryDirectory() as d:
@@ -1234,6 +1287,34 @@ class TestImportersCli(unittest.TestCase):
             ('s = "$${ // y" # note', 's = "$${ // y" '),
             # an unclosed string ends at its line, so later comments still go
             ('s = "open\nb = 1 # note', 's = "open\nb = 1 '),
+            # heredoc text goes, its line breaks and ${...} / %{...} parts stay
+            ("a = <<EOF\nx /* ${v.a} // {\nEOF\nb = 1 # note", "a = \n${v.a}\n\nb = 1 "),
+            (
+                "a = <<EOF\n%{ if v.a ~}\n# x\n%{ endif }\nEOF\n",
+                "a = \n%{ if v.a ~}\n\n%{ endif }\n\n",
+            ),
+            ("a = <<EOF\n$${v.a} %%{ x } $$${v.b}\nEOF\n", "a = \n\n\n"),
+            # the end marker stands alone on its line, at any indent
+            (
+                "a = <<-E-1\n  E-1 x\n${1}E-1\n /*\n\t E-1 \nb = 1",
+                "a = \n\n${1}\n\n\nb = 1",
+            ),
+            # ${...} holds code: comments, quotes, braces, another heredoc
+            (
+                'a = <<EOF\n${f({ # }"\n  b = "}/*" /* }" */\n})} {\nEOF\n',
+                'a = \n${f({ \n  b = "}/*" \n})}\n\n',
+            ),
+            (
+                "a = <<EOF\n${f(<<EOF\n/* ${v.a}\nEOF\n)} /*\nEOF\nb = 1",
+                "a = \n${f(\n${v.a}\n\n)}\n\nb = 1",
+            ),
+            # a stray quote ends with its line, not with the heredoc around it
+            ('a = <<EOF\n${"x\n/*\nEOF\nb = 1', 'a = \n${"x\n\n\nb = 1'),
+            # not heredocs
+            (
+                'a = "cat <<EOF"\nb = 1 # <<EOF\nc = 2\nEOF\n',
+                'a = "cat <<EOF"\nb = 1 \nc = 2\nEOF\n',
+            ),
         ]
         for text, want in cases:
             with self.subTest(text=text):
